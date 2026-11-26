@@ -70,64 +70,64 @@ const initialQuestionIds = createExamSelection(
 
 const learnLinks = [
   {
-    label: "AI-103 study guide",
-    description: "Official skills measured and domain weights",
+    label: "Guía de estudio de AI-103",
+    description: "Aptitudes medidas oficiales y ponderación de dominios",
     url: "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-103",
-    keywords: "blueprint skills exam domains",
+    keywords: "blueprint skills exam domains guía estudio aptitudes dominios",
   },
   {
-    label: "Microsoft Foundry documentation",
-    description: "Models, projects, deployments, and operations",
+    label: "Documentación de Microsoft Foundry",
+    description: "Modelos, proyectos, implementaciones y operaciones",
     url: "https://learn.microsoft.com/en-us/azure/foundry/",
-    keywords: "foundry model deployment quota project",
+    keywords: "foundry model deployment quota project modelos proyectos implementaciones cuota",
   },
   {
     label: "Foundry Agent Service",
-    description: "Agents, conversations, responses, tools, and workflows",
+    description: "Agentes, conversaciones, respuestas, herramientas y flujos de trabajo",
     url: "https://learn.microsoft.com/en-us/azure/foundry/agents/",
-    keywords: "agents conversation response tools workflow memory",
+    keywords: "agents conversation response tools workflow memory agentes conversaciones herramientas",
   },
   {
     label: "Azure AI Search",
-    description: "Vector, hybrid, semantic, indexing, and enrichment",
+    description: "Búsqueda vectorial, híbrida, semántica, indexación y enriquecimiento",
     url: "https://learn.microsoft.com/en-us/azure/search/",
-    keywords: "search vector hybrid semantic indexer skillset rag",
+    keywords: "search vector hybrid semantic indexer skillset rag búsqueda vectorial híbrida semántica",
   },
   {
-    label: "Content Understanding",
-    description: "Multimodal analyzers and structured extraction",
+    label: "Azure AI Content Understanding",
+    description: "Analizadores multimodales y extracción estructurada",
     url: "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/",
-    keywords: "content understanding analyzer document image audio video markdown json",
+    keywords: "content understanding analyzer document image audio video markdown json multimodal",
   },
   {
     label: "Azure AI Content Safety",
-    description: "Filters, Prompt Shields, groundedness, and task adherence",
+    description: "Filtros, Prompt Shields, fundamentación y cumplimiento de tareas",
     url: "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/",
-    keywords: "safety prompt shields jailbreak harm groundedness task adherence",
+    keywords: "safety prompt shields jailbreak harm groundedness task adherence seguridad filtros",
   },
   {
     label: "Azure Speech",
-    description: "Speech to text, text to speech, translation, and SSML",
+    description: "Voz a texto, texto a voz, traducción y SSML",
     url: "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/",
-    keywords: "speech transcription synthesis translation ssml voice",
+    keywords: "speech transcription synthesis translation ssml voice voz transcripción síntesis traducción",
   },
   {
-    label: "Agent memory and file search",
-    description: "Per-user memory, uploaded files, vector stores, and retrieval",
+    label: "Memoria de agentes y búsqueda de archivos",
+    description: "Memoria por usuario, archivos cargados, almacenes vectoriales y recuperación",
     url: "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/memory-usage?view=foundry",
-    keywords: "memory user scope file search vector store conversation",
+    keywords: "memory user scope file search vector store conversation memoria archivos almacén vectorial",
   },
   {
-    label: "Azure Language and Translator",
-    description: "PII detection, redaction, language analysis, and translation",
+    label: "Azure AI Language y Translator",
+    description: "Detección y censura de PII, análisis de texto y traducción",
     url: "https://learn.microsoft.com/en-us/azure/ai-services/language-service/",
-    keywords: "pii redaction translator mixed language text analysis",
+    keywords: "pii redaction translator mixed language text analysis censura idioma traducción",
   },
   {
-    label: "Integrated vectorization",
-    description: "Indexer-driven chunking, embeddings, and query vectorizers",
+    label: "Vectorización integrada",
+    description: "Fragmentación controlada por indexador, incrustaciones y vectorizadores de consultas",
     url: "https://learn.microsoft.com/en-us/azure/search/vector-search-integrated-vectorization",
-    keywords: "text split embedding normalized images ocr indexer",
+    keywords: "text split embedding normalized images ocr indexer vectorización fragmentación",
   },
 ];
 
@@ -179,7 +179,7 @@ function answerIsCorrect(question: Question, answer?: QuestionAnswer) {
 }
 
 function optionText(question: Question, id: string) {
-  if (question.type === "decision") return id === "yes" ? "Yes" : "No";
+  if (question.type === "decision") return id === "yes" ? "Sí" : "No";
   if (question.type === "code") {
     return question.blanks
       .flatMap((blank) => blank.options)
@@ -223,7 +223,7 @@ function correctAnswerText(question: Question) {
 }
 
 function selectedAnswerText(question: Question, answer?: QuestionAnswer) {
-  if (!answerIsComplete(question, answer)) return "No complete answer submitted";
+  if (!answerIsComplete(question, answer)) return "No se envió una respuesta completa";
   if (question.type === "single" || question.type === "decision") {
     return optionText(question, answer as string);
   }
@@ -252,7 +252,7 @@ function answerRationales(question: Question, answer?: QuestionAnswer) {
     return question.options
       .filter((option) => option.id === answer || option.id === question.correct)
       .map((option) => ({
-        label: `${option.id === answer ? "Your choice" : "Correct choice"}: ${option.text}`,
+        label: `${option.id === answer ? "Tu elección" : "Elección correcta"}: ${option.text}`,
         rationale: option.rationale ?? question.explanation,
         correct: option.id === question.correct,
       }));
@@ -264,7 +264,7 @@ function answerRationales(question: Question, answer?: QuestionAnswer) {
     return question.options
       .filter((option) => selected.has(option.id) || correct.has(option.id))
       .map((option) => ({
-        label: `${selected.has(option.id) ? "Selected" : "Missed"}: ${option.text}`,
+        label: `${selected.has(option.id) ? "Seleccionada" : "Omitida"}: ${option.text}`,
         rationale: option.rationale ?? question.explanation,
         correct: correct.has(option.id),
       }));
@@ -280,7 +280,7 @@ function answerRationales(question: Question, answer?: QuestionAnswer) {
       return blank.options
         .filter((option) => option.id === selectedId || option.id === correctId)
         .map((option) => ({
-          label: `${blank.label} · ${option.id === selectedId ? "Your choice" : "Correct choice"}: ${option.text}`,
+          label: `${blank.label} · ${option.id === selectedId ? "Tu elección" : "Elección correcta"}: ${option.text}`,
           rationale: option.rationale ?? question.explanation,
           correct: option.id === correctId,
         }));
@@ -293,19 +293,19 @@ function answerRationales(question: Question, answer?: QuestionAnswer) {
 function questionTypeLabel(question: Question) {
   switch (question.type) {
     case "single":
-      return "Choose one";
+      return "Elegir una";
     case "multi":
-      return `Choose ${question.selectCount}`;
+      return `Elegir ${question.selectCount}`;
     case "order":
-      return "Build list";
+      return "Ordenar lista";
     case "match":
-      return "Match items";
+      return "Emparejar elementos";
     case "matrix":
-      return "Yes / No";
+      return "Sí / No";
     case "decision":
-      return "Yes / No · no review";
+      return "Sí / No · sin revisión";
     case "code":
-      return "Complete the code";
+      return "Completar el código";
   }
 }
 
@@ -421,9 +421,9 @@ export default function ExamSimulator() {
 
   function getSectionLabel(section: SectionId) {
     if (section === "general") return "General";
-    if (section === "decision") return "Decision sequence";
+    if (section === "decision") return "Secuencia de decisiones";
     const position = attemptCaseStudies.findIndex((caseStudy) => caseStudy.id === section);
-    return `Case study ${position + 1}`;
+    return `Caso práctico ${position + 1}`;
   }
 
   const attemptState = useMemo<SavedAttempt>(
@@ -568,7 +568,7 @@ export default function ExamSimulator() {
     const nextInSection = sectionQuestions[currentSectionIndex + 1];
     if (currentSection === "decision") {
       if (!answerIsComplete(currentQuestion, answers[currentId])) {
-        setNotice("Choose Yes or No before continuing. Your answer will lock when you advance.");
+        setNotice("Elige Sí o No antes de continuar. Tu respuesta quedará bloqueada al avanzar.");
         return;
       }
       setLockedQuestions((previous) =>
@@ -658,7 +658,7 @@ export default function ExamSimulator() {
     const emptyHistory = createEmptySelectionHistory();
     setSelectionHistory(emptyHistory);
     window.localStorage.removeItem(HISTORY_STORAGE_KEY);
-    setHistoryNotice("Question history reset. Your next attempt will start a fresh rotation.");
+    setHistoryNotice("Historial de preguntas restablecido. Tu próximo intento iniciará una nueva rotación.");
   }
 
   function startNew(nextMode: ExamMode) {
@@ -719,7 +719,7 @@ export default function ExamSimulator() {
       return;
     }
     if (selected.length >= limit) {
-      setNotice(`You can select only ${limit} answers.`);
+      setNotice(`Solo puedes seleccionar ${limit} respuestas.`);
       return;
     }
     setAnswer([...selected, id]);
@@ -847,7 +847,7 @@ export default function ExamSimulator() {
     return (
       <main className="loading-screen" aria-live="polite">
         <MicrosoftMark />
-        <p>Preparing your practice environment…</p>
+        <p>Preparando tu entorno de práctica…</p>
       </main>
     );
   }
@@ -856,60 +856,60 @@ export default function ExamSimulator() {
     return (
       <main className="entry-shell">
         <header className="entry-header">
-          <a className="brand-lockup" href="#main-content" aria-label="Go to main content">
+          <a className="brand-lockup" href="#main-content" aria-label="Ir al contenido principal">
             <MicrosoftMark />
-            <span>Microsoft-style practice environment</span>
+            <span>Entorno de práctica estilo Microsoft</span>
           </a>
           <span className="header-code">AI-103</span>
         </header>
         <section id="main-content" className="welcome-layout">
           <div className="welcome-copy">
             <span className="eyebrow">Azure AI Apps and Agents Developer Associate</span>
-            <h1>Practice the pressure.<br />Learn from every choice.</h1>
+            <h1>Practica bajo presión.<br />Aprende de cada elección.</h1>
             <p>
-              A best-effort, full-length AI-103 simulation built from the official April 2026
-              skills outline and public delivery guidance. Every attempt draws a new
-              blueprint-balanced exam.
+              Una simulación completa de AI-103 elaborada con el mayor rigor a partir de la guía oficial
+              de aptitudes de abril de 2026 y las pautas públicas de examen. Cada intento genera un
+              examen nuevo equilibrado según el esquema oficial.
             </p>
-            <div className="blueprint-strip" aria-label="Exam blueprint summary">
-              <div><strong>{questionPool.length}</strong><span>original-item pool</span></div>
-              <div><strong>100</strong><span>exam minutes</span></div>
-              <div><strong>5</strong><span>skill domains</span></div>
-              <div><strong>{caseStudyPool.length}</strong><span>case-study pool</span></div>
+            <div className="blueprint-strip" aria-label="Resumen del esquema del examen">
+              <div><strong>{questionPool.length}</strong><span>banco de preguntas originales</span></div>
+              <div><strong>100</strong><span>minutos de examen</span></div>
+              <div><strong>5</strong><span>dominios de aptitudes</span></div>
+              <div><strong>{caseStudyPool.length}</strong><span>banco de casos prácticos</span></div>
             </div>
           </div>
           <div className="start-card">
-            <div className="practice-badge">Unofficial practice simulator</div>
-            <h2>Choose your experience</h2>
+            <div className="practice-badge">Simulador de práctica no oficial</div>
+            <h2>Elige tu experiencia</h2>
             <p className="muted">
-              Questions are original and blueprint-aligned. They are not copied from the live exam.
+              Las preguntas son originales y están alineadas con el esquema oficial. No están copiadas del examen real.
             </p>
             <button className="mode-card selected" onClick={() => startNew("timed")}>
               <span className="mode-icon">100</span>
-              <span><strong>Full exam simulation</strong><small>Timed · strict section and break rules</small></span>
+              <span><strong>Simulación de examen completa</strong><small>Cronometrado · reglas estrictas de secciones y descansos</small></span>
               <span className="mode-arrow">→</span>
             </button>
             <button className="mode-card" onClick={() => startNew("study")}>
               <span className="mode-icon light">∞</span>
-              <span><strong>Study run</strong><small>Untimed · instant feedback and explanations</small></span>
+              <span><strong>Modo de estudio</strong><small>Sin límite de tiempo · retroalimentación inmediata y explicaciones</small></span>
               <span className="mode-arrow">→</span>
             </button>
             {savedAttempt && (
               <button className="resume-button" onClick={() => resumeAttempt(savedAttempt)}>
-                <span>Resume saved attempt</span>
+                <span>Reanudar intento guardado</span>
                 <small>
-                  {savedAttempt.mode === "timed" ? "Timed simulation" : "Study run"} · question {savedAttempt.currentId}
+                  {savedAttempt.mode === "timed" ? "Simulación cronometrada" : "Modo de estudio"} · pregunta {savedAttempt.currentId}
                 </small>
               </button>
             )}
-            <div className="coverage-summary" aria-label="Question rotation coverage">
+            <div className="coverage-summary" aria-label="Cobertura de rotación de preguntas">
               <div className="coverage-summary-row">
-                <span>Question rotation</span>
-                <strong>{seenQuestionCount} / {questionPool.length} seen</strong>
+                <span>Rotación de preguntas</span>
+                <strong>{seenQuestionCount} / {questionPool.length} vistas</strong>
               </div>
               <progress max={questionPool.length} value={seenQuestionCount} />
               <small>
-                {seenCaseStudyCount}/{caseStudyPool.length} case studies · {seenDecisionSetCount}/{decisionSetCount} decision sequences
+                {seenCaseStudyCount}/{caseStudyPool.length} casos prácticos · {seenDecisionSetCount}/{decisionSetCount} secuencias de decisiones
               </small>
               <button
                 className="history-reset-button"
@@ -917,16 +917,16 @@ export default function ExamSimulator() {
                 onClick={resetQuestionHistory}
                 disabled={selectionHistory.attemptsStarted === 0}
               >
-                Reset question history
+                Restablecer historial de preguntas
               </button>
               {historyNotice && <span className="history-notice" role="status">{historyNotice}</span>}
             </div>
-            <p className="privacy-note">No sign-in. No data leaves your browser.</p>
+            <p className="privacy-note">Sin inicio de sesión. Ningún dato sale de tu navegador.</p>
           </div>
         </section>
         <footer className="entry-footer">
-          <span>AI-103 Practice Lab</span>
-          <span>Blueprint: skills measured April 16, 2026</span>
+          <span>Laboratorio de práctica AI-103</span>
+          <span>Esquema: aptitudes medidas al 16 de abril de 2026</span>
         </footer>
       </main>
     );
@@ -936,20 +936,20 @@ export default function ExamSimulator() {
     return (
       <main className="setup-shell">
         <header className="setup-header">
-          <div className="brand-lockup"><MicrosoftMark /><span>AI-103 Practice Exam</span></div>
-          <span>Step 1 of 2</span>
+          <div className="brand-lockup"><MicrosoftMark /><span>Examen de práctica AI-103</span></div>
+          <span>Paso 1 de 2</span>
         </header>
         <section className="setup-card legal-card">
-          <span className="eyebrow">Before you begin</span>
-          <h1>Practice integrity agreement</h1>
+          <span className="eyebrow">Antes de comenzar</span>
+          <h1>Acuerdo de integridad de la práctica</h1>
           <p>
-            This independent simulator uses original questions based on Microsoft&apos;s public exam
-            objectives. It does not contain, request, or reproduce confidential live exam content.
+            Este simulador independiente utiliza preguntas originales basadas en los objetivos públicos
+            del examen de Microsoft. No contiene, solicita ni reproduce contenido confidencial del examen real.
           </p>
           <div className="agreement-grid">
-            <div><span>01</span><p>Use the simulator for personal learning and skills assessment.</p></div>
-            <div><span>02</span><p>Expect services and objectives to evolve as Microsoft updates the exam.</p></div>
-            <div><span>03</span><p>Treat the scaled score as a practice estimate, not an official exam score.</p></div>
+            <div><span>01</span><p>Usa el simulador para el aprendizaje personal y la evaluación de aptitudes.</p></div>
+            <div><span>02</span><p>Ten en cuenta que los servicios y objetivos evolucionan a medida que Microsoft actualiza el examen.</p></div>
+            <div><span>03</span><p>Considera la puntuación escalada como una estimación de práctica, no como una puntuación oficial del examen.</p></div>
           </div>
           <label className="agreement-check">
             <input
@@ -957,12 +957,12 @@ export default function ExamSimulator() {
               checked={accepted}
               onChange={(event) => setAccepted(event.target.checked)}
             />
-            <span>I understand and want to continue.</span>
+            <span>Entiendo y deseo continuar.</span>
           </label>
           <div className="setup-actions">
-            <button className="secondary-button" onClick={() => setScreen("welcome")}>Back</button>
+            <button className="secondary-button" onClick={() => setScreen("welcome")}>Atrás</button>
             <button className="primary-button" disabled={!accepted} onClick={() => setScreen("overview")}>
-              Continue
+              Continuar
             </button>
           </div>
         </section>
@@ -974,50 +974,50 @@ export default function ExamSimulator() {
     return (
       <main className="setup-shell">
         <header className="setup-header">
-          <div className="brand-lockup"><MicrosoftMark /><span>AI-103 Practice Exam</span></div>
-          <span>Step 2 of 2</span>
+          <div className="brand-lockup"><MicrosoftMark /><span>Examen de práctica AI-103</span></div>
+          <span>Paso 2 de 2</span>
         </header>
         <section className="setup-card overview-card">
           <div className="overview-heading">
             <div>
-              <span className="eyebrow">Exam overview</span>
-              <h1>Developing AI Apps and Agents on Azure</h1>
+              <span className="eyebrow">Información general del examen</span>
+              <h1>Desarrollo de aplicaciones y agentes de IA en Azure</h1>
             </div>
-            <div className="exam-code-box"><strong>AI-103</strong><span>{mode === "timed" ? "Timed" : "Study"}</span></div>
+            <div className="exam-code-box"><strong>AI-103</strong><span>{mode === "timed" ? "Cronometrado" : "Estudio"}</span></div>
           </div>
           <div className="overview-stats">
-            <div><span>Exam clock</span><strong>{mode === "timed" ? "100 minutes" : "Untimed"}</strong></div>
-            <div><span>Questions</span><strong>{EXAM_QUESTION_COUNT}</strong></div>
-            <div><span>Sections</span><strong>3</strong></div>
-            <div><span>Practice pass</span><strong>700 / 1000</strong></div>
+            <div><span>Reloj del examen</span><strong>{mode === "timed" ? "100 minutos" : "Sin límite"}</strong></div>
+            <div><span>Preguntas</span><strong>{EXAM_QUESTION_COUNT}</strong></div>
+            <div><span>Secciones</span><strong>3</strong></div>
+            <div><span>Aprobado de práctica</span><strong>700 / 1000</strong></div>
           </div>
           <p className="overview-note">
-            Microsoft lists a 120-minute appointment window for associate exams without labs;
-            the scored exam portion is 100 minutes. This simulator starts at the exam clock.
+            Microsoft indica una ventana de cita de 120 minutos para los exámenes Associate sin laboratorios;
+            la parte puntuada del examen es de 100 minutos. Este simulador comienza directamente en el reloj del examen.
           </p>
           <div className="overview-columns">
             <div>
-              <h2>What to expect</h2>
+              <h2>Qué esperar</h2>
               <ul className="check-list">
-                <li>41 independent scenarios, one seven-question long-form case study, then three final decision items</li>
-                <li>27 single-choice, 7 multiple-response, 9 code-completion, 5 other interactive, and 3 decision items</li>
-                <li>The selected case study contains 15 paragraphs across several tabs, so budget time for careful reading</li>
-                <li>No lab section in this calibration; Microsoft can vary live exam forms</li>
-                <li>Case-study answers lock after that section; each final Yes/No answer locks as you advance</li>
-                <li>Microsoft Learn references are available during the run, and the exam clock continues while you use them</li>
-                {mode === "timed" && <li>The clock continues during breaks. All viewed questions, including your current question, lock when a break starts; resuming moves to the next available question.</li>}
+                <li>41 escenarios independientes, un caso práctico extenso de siete preguntas y luego tres elementos finales de decisión</li>
+                <li>27 de selección única, 7 de respuesta múltiple, 9 de completar código, 5 interactivas de otro tipo y 3 elementos de decisión</li>
+                <li>El caso práctico seleccionado contiene 15 párrafos distribuidos en varias pestañas, así que administra tu tiempo para leer con atención</li>
+                <li>No hay sección de laboratorio en esta calibración; Microsoft puede variar los formatos del examen real</li>
+                <li>Las respuestas del caso práctico se bloquean al finalizar esa sección; cada respuesta final de Sí/No se bloquea al avanzar</li>
+                <li>Las referencias de Microsoft Learn están disponibles durante la prueba y el reloj del examen sigue corriendo mientras las consultas</li>
+                {mode === "timed" && <li>El reloj continúa durante los descansos. Todas las preguntas vistas, incluida la pregunta actual, se bloquean al iniciar un descanso; al reanudar pasarás a la siguiente pregunta disponible.</li>}
               </ul>
             </div>
             <div className="domain-list-card">
-              <h2>Skills measured</h2>
+              <h2>Aptitudes medidas</h2>
               {domains.map((domain) => (
                 <div key={domain}><span>{domain}</span><strong>{domainWeights[domain]}</strong></div>
               ))}
             </div>
           </div>
           <div className="setup-actions">
-            <button className="secondary-button" onClick={() => setScreen("agreement")}>Back</button>
-            <button className="primary-button launch-button" onClick={beginExam}>Start exam</button>
+            <button className="secondary-button" onClick={() => setScreen("agreement")}>Atrás</button>
+            <button className="primary-button launch-button" onClick={beginExam}>Iniciar examen</button>
           </div>
         </section>
       </main>
@@ -1028,32 +1028,32 @@ export default function ExamSimulator() {
     return (
       <main className="results-shell">
         <header className="results-header">
-          <div className="brand-lockup"><MicrosoftMark /><span>AI-103 Practice Exam</span></div>
-          <button className="text-button light-text" onClick={() => { resetAttempt(mode); setScreen("welcome"); }}>Exit report</button>
+          <div className="brand-lockup"><MicrosoftMark /><span>Examen de práctica AI-103</span></div>
+          <button className="text-button light-text" onClick={() => { resetAttempt(mode); setScreen("welcome"); }}>Salir del informe</button>
         </header>
         <section className="score-hero">
           <div className="score-copy">
             <span className={`result-status ${passed ? "pass" : "review"}`}>
-              {passed ? "Practice target reached" : "More preparation recommended"}
+              {passed ? "Objetivo de práctica alcanzado" : "Se recomienda más preparación"}
             </span>
-            <h1>Your practice score</h1>
+            <h1>Tu puntuación de práctica</h1>
             <p>
-              This estimate uses equal item scoring. Microsoft&apos;s live exam uses its own scaled
-              scoring model, so use the domain diagnostics as your study guide.
+              Esta estimación asigna el mismo peso a cada elemento. El examen real de Microsoft utiliza
+              su propio modelo de puntuación escalada, así que usa el diagnóstico por dominios como guía de estudio.
             </p>
           </div>
           <div className="score-ring" style={{ "--score": `${Math.min(100, scaledScore / 10) * 3.6}deg` } as React.CSSProperties}>
-            <div><strong>{scaledScore}</strong><span>out of 1000</span></div>
+            <div><strong>{scaledScore}</strong><span>de 1000</span></div>
           </div>
           <div className="score-facts">
-            <div><span>Correct</span><strong>{correctCount} / {examQuestions.length}</strong></div>
-            <div><span>Answered</span><strong>{answeredCount} / {examQuestions.length}</strong></div>
-            <div><span>Time</span><strong>{formatClock(elapsedSeconds)}</strong></div>
+            <div><span>Correctas</span><strong>{correctCount} / {examQuestions.length}</strong></div>
+            <div><span>Respondidas</span><strong>{answeredCount} / {examQuestions.length}</strong></div>
+            <div><span>Tiempo</span><strong>{formatClock(elapsedSeconds)}</strong></div>
           </div>
         </section>
         <section className="results-content">
           <div className="domain-report">
-            <div className="section-title-row"><div><span className="eyebrow">Performance profile</span><h2>Skills measured</h2></div><span className="muted">Official range shown beside each domain</span></div>
+            <div className="section-title-row"><div><span className="eyebrow">Perfil de rendimiento</span><h2>Aptitudes medidas</h2></div><span className="muted">Rango oficial mostrado junto a cada dominio</span></div>
             <div className="domain-bars">
               {domainScores.map((item) => (
                 <div className="domain-bar-row" key={item.domain}>
@@ -1068,31 +1068,31 @@ export default function ExamSimulator() {
           </div>
           <div className="coverage-report">
             <div>
-              <span className="eyebrow">Question rotation</span>
-              <h2>{seenQuestionCount} of {questionPool.length} questions encountered</h2>
+              <span className="eyebrow">Rotación de preguntas</span>
+              <h2>{seenQuestionCount} de {questionPool.length} preguntas vistas</h2>
               <p>
-                New attempts prefer unseen and least-recently-seen items while preserving the exam blueprint.
+                Los nuevos intentos priorizan elementos no vistos y los vistos hace más tiempo, manteniendo el esquema del examen.
               </p>
             </div>
             <div className="coverage-report-facts">
-              <span><strong>{seenCaseStudyCount}/{caseStudyPool.length}</strong> cases</span>
-              <span><strong>{seenDecisionSetCount}/{decisionSetCount}</strong> decision sequences</span>
+              <span><strong>{seenCaseStudyCount}/{caseStudyPool.length}</strong> casos</span>
+              <span><strong>{seenDecisionSetCount}/{decisionSetCount}</strong> secuencias de decisiones</span>
             </div>
           </div>
           <div className="review-report">
             <div className="section-title-row">
-              <div><span className="eyebrow">Learn from the attempt</span><h2>Answer review</h2></div>
-              <div className="filter-tabs" role="group" aria-label="Filter answer review">
+              <div><span className="eyebrow">Aprende del intento</span><h2>Revisión de respuestas</h2></div>
+              <div className="filter-tabs" role="group" aria-label="Filtrar revisión de respuestas">
                 {(["incorrect", "all", "marked"] as const).map((filter) => (
                   <button key={filter} className={resultFilter === filter ? "active" : ""} onClick={() => setResultFilter(filter)}>
-                    {filter === "incorrect" ? "Incorrect" : filter === "all" ? "All items" : "Marked"}
+                    {filter === "incorrect" ? "Incorrectas" : filter === "all" ? "Todas" : "Marcadas"}
                   </button>
                 ))}
               </div>
             </div>
             <div className="result-question-list">
               {filteredResultQuestions.length === 0 && (
-                <div className="empty-state">No questions match this filter.</div>
+                <div className="empty-state">Ninguna pregunta coincide con este filtro.</div>
               )}
               {filteredResultQuestions.map((question) => {
                 const correct = answerIsCorrect(question, answers[question.id]);
@@ -1101,16 +1101,16 @@ export default function ExamSimulator() {
                   <article className={`result-question ${correct ? "correct" : "incorrect"}`} key={question.id}>
                     <button className="result-question-header" onClick={() => setExpandedResult(expanded ? null : question.id)} aria-expanded={expanded}>
                       <span className="result-number">{correct ? "✓" : "×"}</span>
-                      <span><small>Question {question.id} · {question.domain}</small><strong>{question.stem}</strong></span>
+                      <span><small>Pregunta {question.id} · {question.domain}</small><strong>{question.stem}</strong></span>
                       <span className="expand-symbol">{expanded ? "−" : "+"}</span>
                     </button>
                     {expanded && (
                       <div className="result-detail">
-                        <div><span>Your answer</span><pre>{selectedAnswerText(question, answers[question.id])}</pre></div>
-                        <div><span>Correct answer</span><pre>{correctAnswerText(question)}</pre></div>
+                        <div><span>Tu respuesta</span><pre>{selectedAnswerText(question, answers[question.id])}</pre></div>
+                        <div><span>Respuesta correcta</span><pre>{correctAnswerText(question)}</pre></div>
                         {answerRationales(question, answers[question.id]).length > 0 && (
                           <div className="answer-rationales">
-                            <span>Choice analysis</span>
+                            <span>Análisis de opciones</span>
                             {answerRationales(question, answers[question.id]).map((item, index) => (
                               <div className={item.correct ? "rationale correct" : "rationale incorrect"} key={`${item.label}-${index}`}>
                                 <strong>{item.label}</strong>
@@ -1119,10 +1119,10 @@ export default function ExamSimulator() {
                             ))}
                           </div>
                         )}
-                        <div><span>Explanation</span><p>{question.explanation}</p></div>
+                        <div><span>Explicación</span><p>{question.explanation}</p></div>
                         <div className="result-meta">
                           <span>{question.objective}</span>
-                          <a href={question.source.url} target="_blank" rel="noreferrer">Open {question.source.label} ↗</a>
+                          <a href={question.source.url} target="_blank" rel="noreferrer">Abrir {question.source.label} ↗</a>
                         </div>
                       </div>
                     )}
@@ -1132,8 +1132,8 @@ export default function ExamSimulator() {
             </div>
           </div>
           <div className="results-actions">
-            <button className="secondary-button" onClick={() => window.print()}>Print report</button>
-            <button className="primary-button" onClick={() => { resetAttempt(mode); setScreen("agreement"); }}>Start a new attempt</button>
+            <button className="secondary-button" onClick={() => window.print()}>Imprimir informe</button>
+            <button className="primary-button" onClick={() => { resetAttempt(mode); setScreen("agreement"); }}>Iniciar un nuevo intento</button>
           </div>
         </section>
       </main>
@@ -1156,32 +1156,32 @@ export default function ExamSimulator() {
         />
         <div className="review-page">
           <div className="review-heading">
-            <span className="eyebrow">Review your answers</span>
+            <span className="eyebrow">Revisa tus respuestas</span>
             <h1>{getSectionLabel(reviewSection)}</h1>
             <p>
               {reviewSection === "general"
-                ? "Review any item before continuing. You cannot return to these independent questions after leaving the section."
-                : "When you finish this section, you cannot return to these case-study questions."}
+                ? "Revisa cualquier elemento antes de continuar. No podrás volver a estas preguntas independientes después de salir de la sección."
+                : "Cuando finalices esta sección, no podrás volver a estas preguntas del caso práctico."}
             </p>
           </div>
           <div className="review-summary">
-            <div><strong>{reviewQuestions.length - unanswered.length}</strong><span>Answered</span></div>
-            <div className={unanswered.length ? "attention" : ""}><strong>{unanswered.length}</strong><span>Unanswered</span></div>
-            <div><strong>{markedInSection.length}</strong><span>Marked for review</span></div>
+            <div><strong>{reviewQuestions.length - unanswered.length}</strong><span>Respondidas</span></div>
+            <div className={unanswered.length ? "attention" : ""}><strong>{unanswered.length}</strong><span>Sin responder</span></div>
+            <div><strong>{markedInSection.length}</strong><span>Marcadas para revisión</span></div>
           </div>
-          <div className="review-table" role="table" aria-label="Question review list">
-            <div className="review-table-head" role="row"><span>Question</span><span>Status</span><span>Review</span></div>
+          <div className="review-table" role="table" aria-label="Lista de revisión de preguntas">
+            <div className="review-table-head" role="row"><span>Pregunta</span><span>Estado</span><span>Revisión</span></div>
             {reviewQuestions.map((question, index) => {
               const isLocked = lockedQuestions.includes(question.id) || lockedSections.includes(question.section);
               return (
                 <div className={`review-row ${isLocked ? "locked" : ""}`} role="row" key={question.id}>
                   <span><strong>{index + 1}</strong><small>{questionTypeLabel(question)}</small></span>
                   <span className={answerIsComplete(question, answers[question.id]) ? "status-answered" : "status-unanswered"}>
-                    {answerIsComplete(question, answers[question.id]) ? "Answered" : "Unanswered"}
+                    {answerIsComplete(question, answers[question.id]) ? "Respondida" : "Sin responder"}
                   </span>
                   <span>
-                    {marked.includes(question.id) && <span className="flag-label">⚑ Marked</span>}
-                    <button disabled={isLocked} onClick={() => goToQuestion(question.id)}>{isLocked ? "Locked" : "Review"}</button>
+                    {marked.includes(question.id) && <span className="flag-label">⚑ Marcada</span>}
+                    <button disabled={isLocked} onClick={() => goToQuestion(question.id)}>{isLocked ? "Bloqueada" : "Revisar"}</button>
                   </span>
                 </div>
               );
@@ -1189,10 +1189,10 @@ export default function ExamSimulator() {
           </div>
           <div className="review-actions">
             <button className="secondary-button" onClick={() => goToQuestion(currentId)} disabled={lockedQuestions.includes(currentId)}>
-              Return to questions
+              Volver a las preguntas
             </button>
             <button className="primary-button" onClick={() => setFinishDialog(submitsExam ? "exam" : "section")}>
-              {submitsExam ? "Finish exam" : "Finish section"}
+              {submitsExam ? "Finalizar examen" : "Finalizar sección"}
             </button>
           </div>
         </div>
@@ -1200,17 +1200,17 @@ export default function ExamSimulator() {
           <ConfirmDialog
             title={
               finishDialog === "exam"
-                ? "Submit your exam?"
+                ? "¿Enviar tu examen?"
                 : reviewSection === "general"
-                  ? "Finish the general section?"
-                  : "Finish this case study?"
+                  ? "¿Finalizar la sección general?"
+                  : "¿Finalizar este caso práctico?"
             }
             body={
               finishDialog === "exam"
-                ? `You have ${unanswered.length} unanswered question${unanswered.length === 1 ? "" : "s"} in this section. Submission ends the attempt.`
-                : `You have ${unanswered.length} unanswered question${unanswered.length === 1 ? "" : "s"}. You cannot return after continuing.`
+                ? `Tienes ${unanswered.length} pregunta${unanswered.length === 1 ? "" : "s"} sin responder en esta sección. El envío finaliza el intento.`
+                : `Tienes ${unanswered.length} pregunta${unanswered.length === 1 ? "" : "s"} sin responder. No podrás volver después de continuar.`
             }
-            confirmLabel={finishDialog === "exam" ? "Submit exam" : "Finish section"}
+            confirmLabel={finishDialog === "exam" ? "Enviar examen" : "Finalizar sección"}
             onCancel={() => setFinishDialog(null)}
             onConfirm={completeSection}
           />
@@ -1228,18 +1228,18 @@ export default function ExamSimulator() {
         mode={mode}
         answered={answeredCount}
       />
-      <aside className="exam-tools" aria-label="Exam tools">
-        <button disabled={inDecisionSequence} title={inDecisionSequence ? "Unavailable during the final decision sequence" : undefined} onClick={() => setBreakDialogOpen(true)}><span>Ⅱ</span><small>Take a break</small></button>
+      <aside className="exam-tools" aria-label="Herramientas del examen">
+        <button disabled={inDecisionSequence} title={inDecisionSequence ? "No disponible durante la secuencia de decisiones final" : undefined} onClick={() => setBreakDialogOpen(true)}><span>Ⅱ</span><small>Tomar un descanso</small></button>
         <button className={learnOpen ? "active" : ""} onClick={() => setLearnOpen((value) => !value)}><span>L</span><small>Microsoft Learn</small></button>
-        <button disabled={inDecisionSequence} title={inDecisionSequence ? "These answers cannot be reviewed" : undefined} onClick={() => { setReviewSection(currentSection); setScreen("review"); }}><span>≡</span><small>Review</small></button>
-        <button onClick={() => setHelpOpen(true)}><span>?</span><small>Help</small></button>
+        <button disabled={inDecisionSequence} title={inDecisionSequence ? "Estas respuestas no se pueden revisar" : undefined} onClick={() => { setReviewSection(currentSection); setScreen("review"); }}><span>≡</span><small>Revisar</small></button>
+        <button onClick={() => setHelpOpen(true)}><span>?</span><small>Ayuda</small></button>
       </aside>
       <div className="exam-main">
         {activeCase && casePaneOpen && (
           <aside className="case-pane">
             <div className="case-pane-header">
-              <div><span>{getSectionLabel(currentSection)}</span><strong>{activeCase.title.replace("Case study: ", "")}</strong></div>
-              <button aria-label="Collapse case study" onClick={() => setCasePaneOpen(false)}>‹</button>
+              <div><span>{getSectionLabel(currentSection)}</span><strong>{activeCase.title.replace(/^(Case study|Caso práctico):\s*/i, "")}</strong></div>
+              <button aria-label="Contraer caso práctico" onClick={() => setCasePaneOpen(false)}>‹</button>
             </div>
             <div className="case-tabs" role="tablist">
               {activeCase.tabs.map((tab, index) => (
@@ -1256,18 +1256,18 @@ export default function ExamSimulator() {
         )}
         <section className="question-pane">
           {activeCase && !casePaneOpen && (
-            <button className="reopen-case" onClick={() => setCasePaneOpen(true)}>› View case study</button>
+            <button className="reopen-case" onClick={() => setCasePaneOpen(true)}>› Ver caso práctico</button>
           )}
           <div className="question-scroll">
             <div className="question-meta-row">
-              <span>{getSectionLabel(currentSection)} · Question {currentSectionIndex + 1} of {sectionQuestions.length}</span>
+              <span>{getSectionLabel(currentSection)} · Pregunta {currentSectionIndex + 1} de {sectionQuestions.length}</span>
               <span className="question-type">{questionTypeLabel(currentQuestion)}</span>
             </div>
             <article className="question-card">
               {inDecisionSequence && (
                 <div className="decision-notice" role="note">
-                  Final decision sequence: choose Yes or No. Your answer locks when you select
-                  Next, and you cannot return to this item.
+                  Secuencia de decisiones final: elige Sí o No. Tu respuesta se bloqueará al seleccionar
+                  Siguiente y no podrás volver a este elemento.
                 </div>
               )}
               {currentQuestion.context && <div className="question-context">{currentQuestion.context}</div>}
@@ -1286,12 +1286,12 @@ export default function ExamSimulator() {
                 <div className={`study-feedback result-detail ${answerIsCorrect(currentQuestion, answers[currentId]) ? "correct" : "incorrect"}`} role="status">
                   <div className="study-feedback-header">
                     <span className="result-number">{answerIsCorrect(currentQuestion, answers[currentId]) ? "✓" : "×"}</span>
-                    <strong>{answerIsCorrect(currentQuestion, answers[currentId]) ? "Correct" : "Not quite"}</strong>
+                    <strong>{answerIsCorrect(currentQuestion, answers[currentId]) ? "Correcto" : "No exactamente"}</strong>
                   </div>
-                  <div><span>Correct answer</span><pre>{correctAnswerText(currentQuestion)}</pre></div>
+                  <div><span>Respuesta correcta</span><pre>{correctAnswerText(currentQuestion)}</pre></div>
                   {answerRationales(currentQuestion, answers[currentId]).length > 0 && (
                     <div className="answer-rationales">
-                      <span>Choice analysis</span>
+                      <span>Análisis de opciones</span>
                       {answerRationales(currentQuestion, answers[currentId]).map((item, index) => (
                         <div className={item.correct ? "rationale correct" : "rationale incorrect"} key={`${item.label}-${index}`}>
                           <strong>{item.label}</strong>
@@ -1300,68 +1300,68 @@ export default function ExamSimulator() {
                       ))}
                     </div>
                   )}
-                  <div><span>Explanation</span><p>{currentQuestion.explanation}</p></div>
+                  <div><span>Explicación</span><p>{currentQuestion.explanation}</p></div>
                   <div className="result-meta">
                     <span>{currentQuestion.objective}</span>
-                    <a href={currentQuestion.source.url} target="_blank" rel="noreferrer">Open {currentQuestion.source.label} ↗</a>
+                    <a href={currentQuestion.source.url} target="_blank" rel="noreferrer">Abrir {currentQuestion.source.label} ↗</a>
                   </div>
                 </div>
               )}
               <div className="question-extras">
                 {!inDecisionSequence && (
                   <button className={marked.includes(currentId) ? "marked" : ""} onClick={toggleMarked}>
-                    <span>⚑</span>{marked.includes(currentId) ? "Marked for review" : "Mark for review"}
+                    <span>⚑</span>{marked.includes(currentId) ? "Marcada para revisión" : "Marcar para revisión"}
                   </button>
                 )}
-                <button onClick={() => setCommentOpen((value) => !value)}><span>▤</span>Comment on this item</button>
+                <button onClick={() => setCommentOpen((value) => !value)}><span>▤</span>Comentar este elemento</button>
               </div>
               {commentOpen && (
                 <div className="comment-box">
-                  <label htmlFor="item-comment">Private practice note</label>
+                  <label htmlFor="item-comment">Nota privada de práctica</label>
                   <textarea
                     id="item-comment"
                     value={comments[currentId] ?? ""}
                     onChange={(event) => setComments((previous) => ({ ...previous, [currentId]: event.target.value }))}
-                    placeholder="Record what felt unclear or what you want to review later…"
+                    placeholder="Anota qué te pareció poco claro o qué quieres repasar después…"
                   />
                 </div>
               )}
             </article>
           </div>
           <footer className="exam-navigation">
-            <button className="nav-button" onClick={goPrevious} disabled={inDecisionSequence || currentSectionIndex <= 0}>← Previous <kbd>Alt+P</kbd></button>
-            <div className="progress-dots" aria-label={`${answeredCount} of ${examQuestions.length} questions answered`}>
+            <button className="nav-button" onClick={goPrevious} disabled={inDecisionSequence || currentSectionIndex <= 0}>← Anterior <kbd>Alt+P</kbd></button>
+            <div className="progress-dots" aria-label={`${answeredCount} de ${examQuestions.length} preguntas respondidas`}>
               <span style={{ width: `${(answeredCount / examQuestions.length) * 100}%` }} />
             </div>
             <button className="nav-button next" onClick={goNext}>
               {inDecisionSequence
                 ? currentSectionIndex === sectionQuestions.length - 1
-                  ? "Submit exam"
-                  : "Lock answer and continue"
+                  ? "Enviar examen"
+                  : "Bloquear respuesta y continuar"
                 : currentSectionIndex === sectionQuestions.length - 1
-                  ? "Review section"
-                  : "Next"} → <kbd>Alt+N</kbd>
+                  ? "Revisar sección"
+                  : "Siguiente"} → <kbd>Alt+N</kbd>
             </button>
           </footer>
         </section>
         {learnOpen && (
           <aside className="learn-pane">
             <div className="learn-header">
-              <div><strong>Microsoft Learn</strong><span>Official documentation shortcuts</span></div>
-              <button aria-label="Close Microsoft Learn pane" onClick={() => setLearnOpen(false)}>×</button>
+              <div><strong>Microsoft Learn</strong><span>Accesos directos a documentación oficial</span></div>
+              <button aria-label="Cerrar panel de Microsoft Learn" onClick={() => setLearnOpen(false)}>×</button>
             </div>
             <div className="learn-search">
-              <label htmlFor="learn-search">Search this reference list</label>
-              <input id="learn-search" value={learnQuery} onChange={(event) => setLearnQuery(event.target.value)} placeholder="Search agents, RAG, Speech…" />
+              <label htmlFor="learn-search">Buscar en esta lista de referencias</label>
+              <input id="learn-search" value={learnQuery} onChange={(event) => setLearnQuery(event.target.value)} placeholder="Buscar agentes, RAG, Speech…" />
             </div>
-            <div className="learn-note">The live exam opens learn.microsoft.com in a split pane, and the timer continues. These shortcuts open the same official domain in a new tab.</div>
+            <div className="learn-note">El examen real abre learn.microsoft.com en un panel dividido y el temporizador continúa. Estos accesos directos abren el mismo dominio oficial en una pestaña nueva.</div>
             <div className="learn-results">
               {filteredLearnLinks.map((link) => (
                 <a href={link.url} target="_blank" rel="noreferrer" key={link.label}>
                   <strong>{link.label}</strong><span>{link.description}</span><small>learn.microsoft.com ↗</small>
                 </a>
               ))}
-              {!filteredLearnLinks.length && <p className="empty-state">No reference shortcuts match your search.</p>}
+              {!filteredLearnLinks.length && <p className="empty-state">Ningún acceso directo coincide con tu búsqueda.</p>}
             </div>
           </aside>
         )}
@@ -1369,13 +1369,13 @@ export default function ExamSimulator() {
       {helpOpen && <HelpDialog onClose={() => setHelpOpen(false)} />}
       {breakDialogOpen && (
         <ConfirmDialog
-          title="Take a break?"
+          title="¿Tomar un descanso?"
           body={
             mode === "timed"
-              ? `The exam clock will keep running. Starting this break will permanently lock ${questionsToLockOnBreak.length} viewed question${questionsToLockOnBreak.length === 1 ? "" : "s"}, including your current question. Unanswered: ${unansweredBeforeBreak}. Marked for review: ${markedBeforeBreak}. Answer or review these questions before starting your break. When you resume, you will move to the next available question, or to section review if no later questions are available.`
-              : "Your study run is untimed, and questions will remain available. When you resume, you will return to your current question."
+              ? `El reloj del examen seguirá corriendo. Iniciar este descanso bloqueará de forma permanente ${questionsToLockOnBreak.length} pregunta${questionsToLockOnBreak.length === 1 ? "" : "s"} vista${questionsToLockOnBreak.length === 1 ? "" : "s"}, incluida tu pregunta actual. Sin responder: ${unansweredBeforeBreak}. Marcadas para revisión: ${markedBeforeBreak}. Responde o revisa estas preguntas antes de iniciar tu descanso. Al reanudar, pasarás a la siguiente pregunta disponible o a la revisión de la sección si no hay más preguntas posteriores.`
+              : "Tu modo de estudio no tiene límite de tiempo y las preguntas seguirán disponibles. Al reanudar, volverás a tu pregunta actual."
           }
-          confirmLabel="Start break"
+          confirmLabel="Iniciar descanso"
           onCancel={() => setBreakDialogOpen(false)}
           onConfirm={startBreak}
         />
@@ -1384,13 +1384,13 @@ export default function ExamSimulator() {
         <div className="break-overlay" role="dialog" aria-modal="true" aria-labelledby="break-title">
           <div className="break-card">
             <span className="break-symbol">Ⅱ</span>
-            <span className="eyebrow">Break in progress</span>
-            <h1 id="break-title">{mode === "timed" ? "The exam clock is still running" : "Your study run is on a break"}</h1>
-            <div className="break-clock">{mode === "timed" ? formatClock(remainingSeconds) : "UNTIMED"}</div>
+            <span className="eyebrow">Descanso en curso</span>
+            <h1 id="break-title">{mode === "timed" ? "El reloj del examen sigue corriendo" : "Tu modo de estudio está en pausa"}</h1>
+            <div className="break-clock">{mode === "timed" ? formatClock(remainingSeconds) : "SIN LÍMITE"}</div>
             <p>{mode === "timed"
-              ? "All questions viewed before this break, including your current question, are now locked. When you resume, you will move to the next available question, or to section review if no later questions are available."
-              : "Your questions remain available. When you resume, you will return to your current question."}</p>
-            <button className="primary-button" onClick={resumeFromBreak}>Resume exam</button>
+              ? "Todas las preguntas vistas antes de este descanso, incluida tu pregunta actual, ahora están bloqueadas. Al reanudar, pasarás a la siguiente pregunta disponible o a la revisión de la sección si no hay más preguntas posteriores."
+              : "Tus preguntas siguen disponibles. Al reanudar, volverás a tu pregunta actual."}</p>
+            <button className="primary-button" onClick={resumeFromBreak}>Reanudar examen</button>
           </div>
         </div>
       )}
@@ -1401,12 +1401,12 @@ export default function ExamSimulator() {
 function ExamHeader({ current, total, remaining, mode, answered }: { current: number; total: number; remaining: number; mode: ExamMode; answered: number }) {
   return (
     <header className="exam-header">
-      <div className="exam-brand"><MicrosoftMark /><span><strong>AI-103</strong><small>Practice exam</small></span></div>
-      <div className="exam-title">Developing AI Apps and Agents on Azure</div>
+      <div className="exam-brand"><MicrosoftMark /><span><strong>AI-103</strong><small>Examen de práctica</small></span></div>
+      <div className="exam-title">Desarrollo de aplicaciones y agentes de IA en Azure</div>
       <div className="exam-status">
-        <div><span>Question</span><strong>{current} of {total}</strong></div>
-        <div><span>Answered</span><strong>{answered}</strong></div>
-        <div className={mode === "timed" && remaining < 600 ? "time-warning" : ""}><span>Time remaining</span><strong>{mode === "timed" ? formatClock(remaining) : "Untimed"}</strong></div>
+        <div><span>Pregunta</span><strong>{current} de {total}</strong></div>
+        <div><span>Respondidas</span><strong>{answered}</strong></div>
+        <div className={mode === "timed" && remaining < 600 ? "time-warning" : ""}><span>Tiempo restante</span><strong>{mode === "timed" ? formatClock(remaining) : "Sin límite"}</strong></div>
       </div>
     </header>
   );
@@ -1453,7 +1453,7 @@ function QuestionInput({
                 value={map[blank.id] ?? ""}
                 onChange={(event) => onSetMapAnswer(blank.id, event.target.value)}
               >
-                <option value="">Select…</option>
+                <option value="">Seleccionar…</option>
                 {options.map((option) => (
                   <option value={option.id} key={option.id}>{option.text}</option>
                 ))}
@@ -1461,7 +1461,7 @@ function QuestionInput({
             );
           })}
         </code></pre>
-        <p className="answer-instruction">Complete every dropdown in the code sample.</p>
+        <p className="answer-instruction">Completa cada menú desplegable en el ejemplo de código.</p>
       </div>
     );
   }
@@ -1469,9 +1469,9 @@ function QuestionInput({
   if (question.type === "decision") {
     return (
       <fieldset className="answer-options decision-options">
-        <legend>Select one answer.</legend>
+        <legend>Selecciona una respuesta.</legend>
         {([
-          { id: "yes", text: "Yes" },
+          { id: "yes", text: "Sí" },
           { id: "no", text: "No" },
         ] as const).map((option) => (
           <label className={answer === option.id ? "selected" : ""} key={option.id}>
@@ -1481,7 +1481,7 @@ function QuestionInput({
               checked={answer === option.id}
               onChange={() => onSetAnswer(option.id)}
             />
-            <span className="choice-letter">{option.id === "yes" ? "Y" : "N"}</span>
+            <span className="choice-letter">{option.id === "yes" ? "S" : "N"}</span>
             <span>{option.text}</span>
           </label>
         ))}
@@ -1496,7 +1496,7 @@ function QuestionInput({
     );
     return (
       <fieldset className="answer-options">
-        <legend>Select one answer.</legend>
+        <legend>Selecciona una respuesta.</legend>
         {orderedOptions.map((option, index) => (
           <label className={answer === option.id ? "selected" : ""} key={option.id}>
             <input type="radio" name={`question-${question.id}`} checked={answer === option.id} onChange={() => onSetAnswer(option.id)} />
@@ -1516,7 +1516,7 @@ function QuestionInput({
     );
     return (
       <fieldset className="answer-options multi-options">
-        <legend>Select {question.selectCount} answers.</legend>
+        <legend>Selecciona {question.selectCount} respuestas.</legend>
         {orderedOptions.map((option, index) => (
           <label className={selected.includes(option.id) ? "selected" : ""} key={option.id}>
             <input type="checkbox" checked={selected.includes(option.id)} onChange={() => onToggleMulti(option.id, question.selectCount)} />
@@ -1524,7 +1524,7 @@ function QuestionInput({
             <span>{option.text}</span>
           </label>
         ))}
-        <div className="selection-count">Selected {selected.length} of {question.selectCount}</div>
+        <div className="selection-count">Seleccionadas {selected.length} de {question.selectCount}</div>
       </fieldset>
     );
   }
@@ -1533,21 +1533,21 @@ function QuestionInput({
     const current = Array.isArray(answer) ? answer : question.options.map((option) => option.id);
     return (
       <div className="order-answer">
-        <p className="answer-instruction">Move the items until they are in the correct order, then confirm the list.</p>
+        <p className="answer-instruction">Mueve los elementos hasta que estén en el orden correcto y luego confirma la lista.</p>
         <ol>
           {current.map((id, index) => (
             <li key={id}>
               <span className="order-number">{index + 1}</span>
               <span>{optionText(question, id)}</span>
               <div>
-                <button aria-label={`Move item ${index + 1} up`} disabled={index === 0} onClick={() => onMoveOrder(question, index, -1)}>↑</button>
-                <button aria-label={`Move item ${index + 1} down`} disabled={index === current.length - 1} onClick={() => onMoveOrder(question, index, 1)}>↓</button>
+                <button aria-label={`Mover el elemento ${index + 1} hacia arriba`} disabled={index === 0} onClick={() => onMoveOrder(question, index, -1)}>↑</button>
+                <button aria-label={`Mover el elemento ${index + 1} hacia abajo`} disabled={index === current.length - 1} onClick={() => onMoveOrder(question, index, 1)}>↓</button>
               </div>
             </li>
           ))}
         </ol>
-        {!Array.isArray(answer) && <button className="confirm-order" onClick={() => onSetAnswer(current)}>Confirm this order</button>}
-        {Array.isArray(answer) && <span className="order-confirmed">✓ Order recorded</span>}
+        {!Array.isArray(answer) && <button className="confirm-order" onClick={() => onSetAnswer(current)}>Confirmar este orden</button>}
+        {Array.isArray(answer) && <span className="order-confirmed">✓ Orden registrado</span>}
       </div>
     );
   }
@@ -1560,12 +1560,12 @@ function QuestionInput({
     );
     return (
       <div className="match-answer">
-        <p className="answer-instruction">Choose one match for each row.</p>
+        <p className="answer-instruction">Elige una coincidencia para cada fila.</p>
         {question.prompts.map((prompt) => (
           <label key={prompt.id}>
             <span>{prompt.text}</span>
-            <select value={map[prompt.id] ?? ""} onChange={(event) => onSetMapAnswer(prompt.id, event.target.value)} aria-label={`Match for ${prompt.text}`}>
-              <option value="">Select an answer</option>
+            <select value={map[prompt.id] ?? ""} onChange={(event) => onSetMapAnswer(prompt.id, event.target.value)} aria-label={`Emparejamiento para ${prompt.text}`}>
+              <option value="">Selecciona una respuesta</option>
               {orderedChoices.map((choice) => <option value={choice.id} key={choice.id}>{choice.text}</option>)}
             </select>
           </label>
@@ -1577,8 +1577,8 @@ function QuestionInput({
   const map = answer && typeof answer === "object" && !Array.isArray(answer) ? answer as Record<string, string> : {};
   return (
     <fieldset className="matrix-answer">
-      <legend>Select one answer for each row.</legend>
-      <div className="matrix-head"><span>Statement</span>{question.columns.map((column) => <span key={column.id}>{column.text}</span>)}</div>
+      <legend>Selecciona una respuesta para cada fila.</legend>
+      <div className="matrix-head"><span>Afirmación</span>{question.columns.map((column) => <span key={column.id}>{column.text}</span>)}</div>
       {question.rows.map((row) => (
         <div className="matrix-row" key={row.id}>
           <span>{row.text}</span>
@@ -1602,7 +1602,7 @@ function ConfirmDialog({ title, body, confirmLabel, onCancel, onConfirm }: { tit
         <h2 id="confirm-title">{title}</h2>
         <p>{body}</p>
         <div className="modal-actions">
-          <button className="secondary-button" onClick={onCancel}>Cancel</button>
+          <button className="secondary-button" onClick={onCancel}>Cancelar</button>
           <button className="primary-button" onClick={onConfirm}>{confirmLabel}</button>
         </div>
       </div>
@@ -1614,24 +1614,24 @@ function HelpDialog({ onClose }: { onClose: () => void }) {
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="help-title">
       <div className="modal-card help-card">
-        <button className="modal-close" aria-label="Close help" onClick={onClose}>×</button>
-        <span className="eyebrow">Exam help</span>
-        <h2 id="help-title">Navigate the simulation</h2>
+        <button className="modal-close" aria-label="Cerrar ayuda" onClick={onClose}>×</button>
+        <span className="eyebrow">Ayuda del examen</span>
+        <h2 id="help-title">Navegar por la simulación</h2>
         <div className="help-grid">
-          <div><kbd>Alt+N</kbd><span>Next question</span></div>
-          <div><kbd>Alt+P</kbd><span>Previous question</span></div>
-          <div><kbd>Alt+R</kbd><span>Mark for review</span></div>
+          <div><kbd>Alt+N</kbd><span>Siguiente pregunta</span></div>
+          <div><kbd>Alt+P</kbd><span>Pregunta anterior</span></div>
+          <div><kbd>Alt+R</kbd><span>Marcar para revisión</span></div>
         </div>
         <ul>
-          <li>Your selections save automatically in this browser.</li>
-          <li>Use Review to locate unanswered and marked items.</li>
-          <li>Finishing a case-study section permanently locks it.</li>
-          <li>The final three Yes/No items lock one at a time and cannot be reviewed.</li>
-          <li>In timed mode, starting a break permanently locks all viewed questions, including your current question, even if unanswered or marked for review. Resuming moves to the next available question, or to section review if no later questions are available.</li>
-          <li>The exam clock continues while Microsoft Learn references are open.</li>
-          <li>Explanations appear only after you submit the full attempt.</li>
+          <li>Tus selecciones se guardan automáticamente en este navegador.</li>
+          <li>Usa Revisar para localizar los elementos sin responder y marcados.</li>
+          <li>Al finalizar una sección de caso práctico, esta se bloquea de forma permanente.</li>
+          <li>Los tres elementos finales de Sí/No se bloquean uno por uno y no se pueden revisar.</li>
+          <li>En el modo cronometrado, iniciar un descanso bloquea de forma permanente todas las preguntas vistas, incluida tu pregunta actual, aunque estén sin responder o marcadas para revisión. Al reanudar, pasarás a la siguiente pregunta disponible o a la revisión de la sección si no hay más preguntas posteriores.</li>
+          <li>El reloj del examen sigue corriendo mientras las referencias de Microsoft Learn están abiertas.</li>
+          <li>Las explicaciones aparecen solo después de enviar el intento completo.</li>
         </ul>
-        <button className="primary-button" onClick={onClose}>Return to exam</button>
+        <button className="primary-button" onClick={onClose}>Volver al examen</button>
       </div>
     </div>
   );

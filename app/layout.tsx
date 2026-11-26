@@ -9,19 +9,19 @@ export async function generateMetadata(): Promise<Metadata> {
   const imageUrl = `${protocol}://${host}/og-v2.png`;
 
   return {
-    title: "AI-103 Practice Exam | Azure AI Apps and Agents",
+    title: "Examen de práctica AI-103 | Aplicaciones y agentes de Azure AI",
     description:
-      "A full-length, unofficial AI-103 practice exam simulator aligned to Microsoft's April 2026 skills outline.",
+      "Simulador completo y no oficial del examen de práctica AI-103, alineado con la guía de habilidades de Microsoft de abril de 2026.",
     openGraph: {
-      title: "AI-103 Practice Exam",
-      description: "226 original questions · 51 per attempt · 9 code dropdowns",
+      title: "Examen de práctica AI-103",
+      description: "226 preguntas originales · 51 por intento · 9 desplegables de código",
       type: "website",
-      images: [{ url: imageUrl, width: 1731, height: 909, alt: "AI-103 Practice Exam" }],
+      images: [{ url: imageUrl, width: 1731, height: 909, alt: "Examen de práctica AI-103" }],
     },
     twitter: {
       card: "summary_large_image",
-      title: "AI-103 Practice Exam",
-      description: "Blueprint-aligned practice for Developing AI Apps and Agents on Azure",
+      title: "Examen de práctica AI-103",
+      description: "Práctica alineada con el esquema oficial para Developing AI Apps and Agents on Azure",
       images: [imageUrl],
     },
   };
@@ -33,7 +33,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="es">
       <body>{children}</body>
     </html>
   );

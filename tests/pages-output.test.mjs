@@ -8,7 +8,7 @@ test("GitHub Pages build produces a complete static entry point", async () => {
   const html = await readFile(new URL("index.html", outputRoot), "utf8");
   const assets = await readdir(new URL("assets/", outputRoot));
 
-  assert.match(html, /<title>AI-103 Practice Exam \| Azure AI Apps and Agents<\/title>/i);
+  assert.match(html, /<title>Examen de práctica AI-103 \| Aplicaciones y agentes de Azure AI<\/title>/i);
   assert.match(html, /<div id="root"><\/div>/i);
   assert.match(html, /src="\/assets\/[^\"]+\.js"/i);
   assert.match(html, /href="\/assets\/[^\"]+\.css"/i);

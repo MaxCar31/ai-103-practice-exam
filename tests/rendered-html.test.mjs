@@ -39,10 +39,10 @@ test("server-renders the AI-103 practice entry screen", async () => {
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /<title>AI-103 Practice Exam \| Azure AI Apps and Agents<\/title>/i);
-  assert.match(html, /Preparing your practice environment/);
+  assert.match(html, /<title>Examen de práctica AI-103 \| Aplicaciones y agentes de Azure AI<\/title>/i);
+  assert.match(html, /Preparando tu entorno de práctica/);
   assert.match(html, /ExamSimulator-/);
-  assert.match(html, /226 original questions · 51 per attempt · 9 code dropdowns/);
+  assert.match(html, /226 preguntas originales · 51 por intento · 9 desplegables de código/);
   assert.doesNotMatch(html, /codex-preview|Your site is taking shape|react-loading-skeleton/i);
 });
 
@@ -52,11 +52,11 @@ test("question bank has the intended blueprint distribution", () => {
   assert.deepEqual(ids, Array.from({ length: 226 }, (_, index) => index + 1));
 
   const expected = new Map([
-    ["Plan and manage an Azure AI solution", 61],
-    ["Implement generative AI and agentic solutions", 68],
-    ["Implement computer vision solutions", 31],
-    ["Implement text analysis solutions", 30],
-    ["Implement information extraction solutions", 36],
+    ["Planear y administrar una solución de Azure AI", 61],
+    ["Implementar soluciones de IA generativa y agénticas", 68],
+    ["Implementar soluciones de Computer Vision", 31],
+    ["Implementar soluciones de análisis de texto", 30],
+    ["Implementar soluciones de extracción de información", 36],
   ]);
 
   for (const [domain, count] of expected) {
@@ -93,10 +93,10 @@ test("starter preview is fully removed and the social card exists", async () => 
   ]);
 
   assert.match(page, /<ExamSimulator \/>/);
-  assert.match(layout, /AI-103 Practice Exam/);
+  assert.match(layout, /Examen de práctica AI-103/);
   assert.match(layout, /og-v2\.png/);
-  assert.match(simulator, /Practice the pressure/);
-  assert.match(simulator, /Full exam simulation/);
-  assert.match(simulator, /Unofficial practice simulator/);
+  assert.match(simulator, /Elige tu experiencia/);
+  assert.match(simulator, /Simulación de examen completa/);
+  assert.match(simulator, /Simulador de práctica no oficial/);
   assert.doesNotMatch(packageJson, /react-loading-skeleton|site-creator-vinext-starter/);
 });

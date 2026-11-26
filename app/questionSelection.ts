@@ -38,11 +38,11 @@ export const INTERACTIVE_QUESTION_COUNT =
   formatQuestionTargets.decision;
 
 export const domainQuestionTargets: Record<Domain, number> = {
-  "Plan and manage an Azure AI solution": 14,
-  "Implement generative AI and agentic solutions": 17,
-  "Implement computer vision solutions": 6,
-  "Implement text analysis solutions": 7,
-  "Implement information extraction solutions": 7,
+  "Planear y administrar una solución de Azure AI": 14,
+  "Implementar soluciones de IA generativa y agénticas": 17,
+  "Implementar soluciones de Computer Vision": 6,
+  "Implementar soluciones de análisis de texto": 7,
+  "Implementar soluciones de extracción de información": 7,
 };
 
 export type ExamSelection = {

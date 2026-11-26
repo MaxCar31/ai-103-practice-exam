@@ -1,34 +1,34 @@
 import type { Domain, Question } from "../questions";
 
 export const skillCatalog = {
-  "plan.services": "Choose appropriate Foundry services and models",
-  "plan.security": "Secure Azure AI resources and connections",
-  "plan.deployment": "Plan deployments, capacity, and lifecycle",
-  "plan.observability": "Implement evaluation, monitoring, and governance",
-  "genai.application": "Build and configure generative AI applications",
-  "genai.rag": "Implement retrieval-augmented generation",
-  "genai.agents": "Build agents, conversations, and memory",
-  "genai.tools": "Integrate tools, APIs, and guarded workflows",
-  "genai.evaluation": "Evaluate and optimize generative systems",
-  "vision.understanding": "Analyze images with multimodal models",
-  "vision.generation": "Generate and edit images and video",
-  "vision.safety": "Apply responsible AI to multimodal content",
-  "text.language": "Analyze and classify natural language",
-  "text.speech": "Implement speech recognition and synthesis",
-  "text.translation": "Implement text and speech translation",
-  "extraction.documents": "Extract fields and structure from documents",
-  "extraction.content": "Build Content Understanding analyzers",
-  "extraction.search": "Build enrichment, indexing, and grounding pipelines",
+  "plan.services": "Elegir los servicios y modelos adecuados de Microsoft Foundry",
+  "plan.security": "Proteger los recursos y conexiones de Azure AI",
+  "plan.deployment": "Planear implementaciones, capacidad y ciclo de vida",
+  "plan.observability": "Implementar evaluación, supervisión y gobernanza",
+  "genai.application": "Compilar y configurar aplicaciones de IA generativa",
+  "genai.rag": "Implementar generación aumentada por recuperación (RAG)",
+  "genai.agents": "Crear agentes, conversaciones y memoria",
+  "genai.tools": "Integrar herramientas, API y flujos de trabajo con protección",
+  "genai.evaluation": "Evaluar y optimizar sistemas generativos",
+  "vision.understanding": "Analizar imágenes con modelos multimodales",
+  "vision.generation": "Generar y editar imágenes y video",
+  "vision.safety": "Aplicar IA responsable al contenido multimodal",
+  "text.language": "Analizar y clasificar lenguaje natural",
+  "text.speech": "Implementar reconocimiento y síntesis de voz",
+  "text.translation": "Implementar traducción de texto y voz",
+  "extraction.documents": "Extraer campos y estructura de documentos",
+  "extraction.content": "Crear analizadores de Content Understanding",
+  "extraction.search": "Crear canalizaciones de enriquecimiento, indexación y fundamentación (grounding)",
 } as const;
 
 export type SkillId = keyof typeof skillCatalog;
 
 const defaultSkillByDomain: Record<Domain, SkillId> = {
-  "Plan and manage an Azure AI solution": "plan.services",
-  "Implement generative AI and agentic solutions": "genai.application",
-  "Implement computer vision solutions": "vision.understanding",
-  "Implement text analysis solutions": "text.language",
-  "Implement information extraction solutions": "extraction.documents",
+  "Planear y administrar una solución de Azure AI": "plan.services",
+  "Implementar soluciones de IA generativa y agénticas": "genai.application",
+  "Implementar soluciones de Computer Vision": "vision.understanding",
+  "Implementar soluciones de análisis de texto": "text.language",
+  "Implementar soluciones de extracción de información": "extraction.documents",
 };
 
 function inferSkillId(question: Question): SkillId {
@@ -37,28 +37,28 @@ function inferSkillId(question: Question): SkillId {
   }
 
   const text = `${question.objective} ${question.stem} ${question.source.label}`.toLowerCase();
-  if (question.domain === "Plan and manage an Azure AI solution") {
-    if (/role|identity|credential|private|network|security|connection/.test(text)) return "plan.security";
-    if (/deploy|quota|capacity|throughput|lifecycle|region/.test(text)) return "plan.deployment";
-    if (/evaluat|monitor|trace|audit|provenance|govern/.test(text)) return "plan.observability";
+  if (question.domain === "Planear y administrar una solución de Azure AI") {
+    if (/role|rol|identity|identidad|credential|credencial|private|privad|network|red|security|seguridad|connection|conexi/.test(text)) return "plan.security";
+    if (/deploy|implementa|quota|cuota|capacity|capacidad|throughput|rendimiento|lifecycle|ciclo de vida|region|regi/.test(text)) return "plan.deployment";
+    if (/evaluat|evalua|monitor|supervis|trace|traza|audit|auditor|provenance|procedencia|govern|gobern/.test(text)) return "plan.observability";
   }
-  if (question.domain === "Implement generative AI and agentic solutions") {
-    if (/retriev|rag|search|ground|vector|chunk/.test(text)) return "genai.rag";
-    if (/tool|function|openapi|mcp|workflow|approval/.test(text)) return "genai.tools";
-    if (/agent|conversation|memory|multi-agent/.test(text)) return "genai.agents";
-    if (/evaluat|reflect|critique|optimi|trace/.test(text)) return "genai.evaluation";
+  if (question.domain === "Implementar soluciones de IA generativa y agénticas") {
+    if (/retriev|recupera|rag|search|búsqu|ground|fundament|vector|chunk|fragment/.test(text)) return "genai.rag";
+    if (/tool|herramienta|function|funci|openapi|mcp|workflow|flujo|approval|aprobaci/.test(text)) return "genai.tools";
+    if (/agent|agente|conversation|conversaci|memory|memoria|multi-agent|multiagente/.test(text)) return "genai.agents";
+    if (/evaluat|evalua|reflect|reflexi|critique|crítica|optimi|trace|traza/.test(text)) return "genai.evaluation";
   }
-  if (question.domain === "Implement computer vision solutions") {
-    if (/generat|edit|mask|inpaint|video/.test(text)) return "vision.generation";
-    if (/safety|harm|prompt shield|attack|moder/.test(text)) return "vision.safety";
+  if (question.domain === "Implementar soluciones de Computer Vision") {
+    if (/generat|genera|edit|edita|mask|máscara|inpaint|video|vídeo/.test(text)) return "vision.generation";
+    if (/safety|seguridad|harm|dañ|prompt shield|attack|ataque|moder/.test(text)) return "vision.safety";
   }
-  if (question.domain === "Implement text analysis solutions") {
-    if (/speech|transcri|synthesi|ssml|audio/.test(text)) return "text.speech";
-    if (/translat|language pair|locale/.test(text)) return "text.translation";
+  if (question.domain === "Implementar soluciones de análisis de texto") {
+    if (/speech|voz|transcri|synthesi|síntesis|ssml|audio/.test(text)) return "text.speech";
+    if (/translat|traduc|language pair|par de idiomas|locale|configuración regional/.test(text)) return "text.translation";
   }
-  if (question.domain === "Implement information extraction solutions") {
-    if (/search|index|skillset|vector|chunk|ocr|normalized/.test(text)) return "extraction.search";
-    if (/content understanding|analyzer|multimodal/.test(text)) return "extraction.content";
+  if (question.domain === "Implementar soluciones de extracción de información") {
+    if (/search|búsqu|index|índic|skillset|vector|chunk|fragment|ocr|normalized|normalizad/.test(text)) return "extraction.search";
+    if (/content understanding|analyzer|analizador|multimodal/.test(text)) return "extraction.content";
   }
   return defaultSkillByDomain[question.domain];
 }

@@ -1,243 +1,168 @@
-# AI-103 Practice Exam
+# Examen de práctica AI-103 (Edición en español)
 
-![AI-103 Practice Exam](public/og-v2.png)
+![Examen de práctica AI-103](public/og-v2.png)
 
-An unofficial, browser-based practice environment for **AI-103: Developing AI Apps and Agents on Azure**.
+> [!NOTE]
+> **Acerca de este fork y créditos originales**
+>
+> Este repositorio es un **fork** del proyecto original **[sefstratiou-ai/ai-103-practice-exam](https://github.com/sefstratiou-ai/ai-103-practice-exam)**. Todos los créditos por la arquitectura del simulador, la calibración del examen y el banco base de preguntas pertenecen a su autor original (**sefstratiou-ai**).
+>
+> Esta versión fue traducida íntegramente al español (interfaz, casos prácticos, secuencias de decisiones, explicaciones y banco de 226 preguntas) conservando la terminología oficial que Microsoft utiliza en sus exámenes en español, y sirve también como base para seguir generando y ampliando nuevas preguntas de práctica.
 
-The simulator provides a full 51-question attempt, timed and study modes, a case study, multiple item formats, a final no-review decision sequence, answer explanations, and links to the Microsoft Learn documentation behind each question. It runs locally on Windows, macOS, and Linux and does not require an Azure subscription or external service credential.
+Entorno de práctica no oficial basado en navegador para la certificación **AI-103: Developing AI Apps and Agents on Azure**.
+
+El simulador ofrece un intento completo de 51 preguntas, modos cronometrado y de estudio, un caso práctico, múltiples formatos de ítems, una secuencia final de decisiones sin revisión, explicaciones detalladas por opción y enlaces directos a la documentación de Microsoft Learn. Se ejecuta localmente en Windows, macOS y Linux sin requerir suscripción de Azure ni credenciales externas.
 
 > [!IMPORTANT]
-> This project is an independent learning tool. It is not affiliated with, endorsed by, or supplied by Microsoft. It contains original practice questions based on public documentation—not copied, recalled, leaked, or confidential exam content.
+> Este proyecto es una herramienta de aprendizaje independiente. No está afiliado, respaldado ni proporcionado por Microsoft. Contiene preguntas originales de práctica basadas en documentación pública, no contenido copiado, filtrado o confidencial del examen real.
 
-## Features
+## Características
 
-- 226 original, blueprint-aligned questions
-- 51 questions selected for each attempt
-- One seven-question, long-form case study selected from a pool of seven
-- 41 independent scenarios selected from a pool of 165
-- One three-item Yes/No decision sequence selected from a pool of four sequences
-- History-aware question rotation that prefers unseen and least-recently-seen items
-- Fresh question and answer ordering for every new attempt
-- Exact blueprint-balanced domain coverage in every attempt
-- 100-minute exam clock and an untimed study mode
-- Exactly 17 interactive or special-format items per attempt (about 33%)
-- An exact per-run mix of 27 single-choice, 7 multiple-response, 9 code-completion, 5 other interactive, and 3 decision items
-- A 42-item code pool covering Python, JSON, HTTP/REST, and Azure CLI, plus build-list, matching, matrix, and Yes/No formats
-- Deliberately close distractors drawn from the same service, SDK, role, API, or architectural family
-- Mark for review, private notes, review screens, timed breaks, and section locks
-- Automatic progress saving in the browser
-- Answer explanations and direct links to supporting Microsoft Learn documentation
-- Domain-level scoring and a scaled practice score
-- No account, database, Azure subscription, API key, or telemetry required
-- Optional one-click deployment to GitHub Pages
+- 226 preguntas originales alineadas con la guía oficial de aptitudes
+- 51 preguntas seleccionadas por cada intento
+- 1 caso práctico extenso de 7 preguntas seleccionado de un banco de 7 casos
+- 41 escenarios independientes seleccionados de un banco de 165
+- 1 secuencia de decisiones Sí/No de 3 preguntas seleccionada de un banco de 4 secuencias
+- Rotación con historial que prioriza preguntas y casos no vistos recientemente
+- Orden aleatorio de preguntas y opciones en cada intento
+- Cobertura exacta por dominio según los porcentajes oficiales del examen
+- Reloj de 100 minutos en modo examen y modo de estudio sin límite de tiempo
+- Exactamente 17 ítems interactivos o de formato especial por intento (~33%)
+- Mezcla exacta por intento: 27 de opción única, 7 de selección múltiple, 9 de código con desplegables, 5 interactivos (ordenar, emparejar, matriz) y 3 de secuencia de decisiones
+- Banco de 42 preguntas de código en Python, JSON, HTTP/REST y Azure CLI
+- Distractores cercanos tomados del mismo servicio, SDK, rol, API o familia arquitectónica
+- Marcar para revisión, notas privadas, pantallas de revisión, descansos cronometrados y bloqueos de sección
+- Guardado automático de progreso en el navegador (`localStorage`)
+- Explicaciones de respuesta y enlaces directos a Microsoft Learn
+- Puntuación por dominio y puntuación escalada de práctica
+- Sin cuentas, bases de datos, suscripción de Azure, claves de API ni telemetría
+- Despliegue opcional en GitHub Pages
 
-## Exam composition
+## Composición del examen
 
-Every attempt contains 51 questions distributed as follows:
+Cada intento contiene 51 preguntas distribuidas de la siguiente forma:
 
-| Skills measured | Official range | Questions per attempt |
+| Aptitudes medidas | Peso oficial | Preguntas por intento |
 | --- | ---: | ---: |
-| Plan and manage an Azure AI solution | 25–30% | 14 |
-| Implement generative AI and agentic solutions | 30–35% | 17 |
-| Implement computer vision solutions | 10–15% | 6 |
-| Implement text analysis solutions | 10–15% | 7 |
-| Implement information extraction solutions | 10–15% | 7 |
+| Planear y administrar una solución de Azure AI | 25–30% | 14 |
+| Implementar soluciones de IA generativa y agénticas | 30–35% | 17 |
+| Implementar soluciones de Computer Vision | 10–15% | 6 |
+| Implementar soluciones de análisis de texto | 10–15% | 7 |
+| Implementar soluciones de extracción de información | 10–15% | 7 |
 
-The delivery order is 41 reviewable independent questions, one reviewable seven-question case study, and a final three-item Yes/No sequence. Each case study contains 12–16 substantive paragraphs and 600–900 words distributed across several tabs to reproduce a sustained reading and cross-referencing workload. In the final sequence, each answer becomes permanent when you advance and there is no section review screen.
+El orden de entrega es: 41 preguntas independientes revisables, 1 caso práctico revisable de 7 preguntas (12–16 párrafos y 600–900 palabras en varias pestañas) y una secuencia final de 3 preguntas Sí/No donde cada respuesta se bloquea de forma permanente al avanzar.
 
-The question selection and displayed answer order are seeded for each attempt. They remain stable while navigating or resuming an attempt, but a new attempt produces a different selection and ordering. The selector holds both the domain distribution and the item-format mix constant, including nine code-completion questions and 17 interactive or special-format items. Within those hard constraints, it prefers questions, case studies, and decision sequences that the current browser has not seen recently.
+## Terminología del examen (Español / Inglés)
 
-## Fidelity calibration
+Siguiendo el formato real de los exámenes de Microsoft en español, se tradujeron los enunciados, contextos, opciones y explicaciones manteniendo en inglés los nombres oficiales de productos, servicios, API, SDK y conceptos que Microsoft no traduce en el examen (por ejemplo: `Microsoft Foundry`, `Foundry Agent Service`, `Azure AI Search`, `Content Understanding`, `Document Intelligence`, `Prompt Shields`, `Responses API`, `OpenAPI`, `SSML`, `OCR`, `RBAC`, `PII`, `Speech SDK`, además de todo el código Python, JSON, HTTP y Azure CLI).
 
-The simulator separates **content grounding** from **delivery calibration**:
+## Inicio rápido
 
-- Question content is original and grounded in the official AI-103 skills outline and Microsoft Learn. Every question links to the public documentation supporting its answer.
-- Delivery mechanics are calibrated from Microsoft's public exam-experience guidance and anonymized public experience reports. These signals inform timing, section flow, item-format mix, navigation locks, and interface behavior only.
-- Recalled live question wording and answer choices are never used. The project is not, and cannot claim to be, a one-to-one copy of a live exam form.
+### Requisitos previos
 
-The current calibration uses a 100-minute scored-exam clock inside Microsoft's 120-minute associate-exam appointment window, a deliberately demanding selected-response bank, nine inline code-dropdown items, a long-form case study, code completion in Python/JSON/REST/Azure CLI, no lab section, Microsoft Learn access while the timer continues, and a final three-question no-review decision sequence. Microsoft can change the composition of individual live forms, so these are best-effort practice defaults rather than guarantees.
+- [Node.js](https://nodejs.org/) **22.13.0 o superior**
+- `npm` (incluido con Node.js)
+- Un navegador web moderno
 
-## Quick start
+### Instalación y ejecución
 
-### Prerequisites
-
-- [Node.js](https://nodejs.org/) **22.13.0 or newer**
-- npm, which is included with Node.js
-- A current web browser
-
-Check your installed versions:
-
-```bash
-node --version
-npm --version
-```
-
-### Install and run
-
-Clone or download this repository. From the project directory, run:
+Clona este repositorio y ejecuta desde la carpeta del proyecto:
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Open the local URL printed in the terminal, normally:
+> [!TIP]
+> Si en Linux/macOS falla la compilación nativa opcional de `sharp` durante `npm install` o `npm ci`, instala omitiendo scripts opcionales:
+> ```bash
+> npm install --ignore-scripts
+> ```
+
+Luego abre en tu navegador la URL local que aparece en la terminal (por defecto):
 
 ```text
 http://localhost:3000/
 ```
 
-Keep the terminal open while using the simulator. Press `Ctrl+C` to stop the development server.
+Mantén la terminal abierta mientras usas el simulador y presiona `Ctrl+C` para detener el servidor.
 
-These commands work in PowerShell, Windows Terminal, Command Prompt, macOS Terminal, and common Linux shells.
+### Lanzador en Windows
 
-### Windows launcher
+Después de instalar las dependencias una vez, en Windows puedes hacer doble clic en **Start Exam.cmd** para iniciar el simulador y abrir el navegador automáticamente.
 
-After running `npm ci` once, Windows users can double-click **Start Exam.cmd**. The launcher starts the simulator, opens the default browser, and stops the local server when you press Enter in the launcher window.
-
-If script execution is restricted by local policy, use the standard `npm run dev` command instead.
-
-## Production mode
-
-To create and run the application build locally:
+## Modo producción y pruebas
 
 ```bash
 npm run build
 npm run start
 ```
 
-Open the URL printed by the server. Stop it with `Ctrl+C`.
-
-To build and preview the same static site deployed to GitHub Pages:
+Para compilar y previsualizar la versión estática de GitHub Pages:
 
 ```bash
 npm run build:pages
 npm run preview:pages
 ```
 
-The static output is written to `out/`. This is a separate build target; it does not change the normal clone-and-run workflow above.
-
-## Available commands
-
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Start the local development server |
-| `npm run dev:pages` | Start the standalone static-site development server |
-| `npm run build` | Create the production build |
-| `npm run build:pages` | Create the static GitHub Pages build in `out/` |
-| `npm run start` | Serve the production build locally |
-| `npm run preview:pages` | Preview the static GitHub Pages build locally |
-| `npm test` | Build both targets and run all automated checks |
-
-## Deploy to GitHub Pages
-
-The repository includes a GitHub Actions workflow that tests the project, creates the static build, applies the correct repository subpath or custom-domain URL, and deploys the result.
-
-1. Push the project to a GitHub repository whose default branch is `main`.
-2. On GitHub, open the repository and select **Settings**.
-3. In the left sidebar, select **Pages**.
-4. Under **Build and deployment**, set **Source** to **GitHub Actions**.
-5. Select the repository's **Actions** tab and open **Deploy to GitHub Pages**.
-6. Select **Run workflow**, choose `main`, and confirm. A push to `main` also starts the workflow automatically.
-7. Wait for both the `build` and `deploy` jobs to complete. The deployed URL appears in the workflow summary and under **Settings → Pages**.
-
-Future pushes to `main` automatically test and redeploy the site. If your default branch has a different name, update the branch under `on.push.branches` in `.github/workflows/deploy-pages.yml` before publishing.
-
-The workflow follows GitHub's [custom Pages workflow](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) model. No generated `out/` files need to be committed.
-
-## Progress and privacy
-
-Attempt progress, answers, flags, private notes, and question-rotation history are saved only in the browser's local storage. The application does not send exam data to a server and does not include analytics or tracking. The entry screen shows local coverage and provides a dedicated **Reset question history** control.
-
-Browser data is specific to the site origin. Changing the port, hostname, browser profile, or device creates a separate local save. Clearing site data removes saved attempts.
-
-In timed mode, starting a break permanently locks every question you have viewed, including the current question, even if it is unanswered or marked for review. The confirmation shows how many currently accessible viewed questions will lock and how many are unanswered or marked, so you can cancel and review them first. The exam clock continues during the break. Resuming moves to the next available question, or to section review if no later questions are available. Study-mode breaks keep questions available and return to the same question.
-
-## Project structure
-
-| Path | Description |
-| --- | --- |
-| `app/ExamSimulator.tsx` | Exam screens, navigation, scoring, review, and persistence |
-| `app/questions.ts` | Core question types, legacy bank, shared cases, and public exports |
-| `app/questionBank/` | Modular domain expansions, cases, decision sequences, metadata, and sources |
-| `app/questionSelection.ts` | Per-attempt selection with blueprint, format, code-language, and history balancing |
-| `app/questionHistory.ts` | Device-local exposure history and coverage accounting |
-| `app/optionShuffle.ts` | Seeded answer-order randomization |
-| `app/globals.css` | Responsive simulator styling |
-| `static-site/` | Browser entry point for the standalone static build |
-| `vite.pages.config.ts` | GitHub Pages base-path and static-output configuration |
-| `.github/workflows/deploy-pages.yml` | Automated test, build, and Pages deployment workflow |
-| `tests/` | Question-bank, selection, randomization, rendering, and build checks |
-| `Start Exam.cmd` | Optional Windows launcher |
-
-The interface is built with React and Next.js-compatible components and uses Vinext/Vite for local development and production builds.
-
-## Content and references
-
-The bank is aligned to the Microsoft skills measured as of **April 16, 2026**. Certification objectives and Azure services change over time, so consult the official study guide before relying on the simulator for current exam coverage.
-
-Primary references:
-
-- [Official AI-103 study guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-103)
-- [Official AI-103 training course](https://learn.microsoft.com/en-us/training/courses/ai-103t00)
-- [Azure AI Apps and Agents Developer Associate certification](https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-apps-and-agents-developer-associate/)
-- [Microsoft Foundry documentation](https://learn.microsoft.com/en-us/azure/foundry/)
-- [Azure AI Search documentation](https://learn.microsoft.com/en-us/azure/search/)
-- [Azure AI services documentation](https://learn.microsoft.com/en-us/azure/ai-services/)
-- [Microsoft certification exam duration and experience](https://learn.microsoft.com/en-us/credentials/support/exam-duration-exam-experience)
-- [Microsoft certification exam sandbox](https://learn.microsoft.com/en-us/credentials/certifications/exam-sandbox/)
-
-Experience-only calibration:
-
-- [Community review of a non-beta AI-103 delivery](https://www.reddit.com/r/AzureCertification/comments/1uchhri/review_of_just_passed_ai103_nonbeta/) — used only for aggregate delivery observations, never for recalled question content
-
-Each question also contains a direct source link for the capability being tested.
-
-The expanded coverage deliberately exercises areas that can be easy to under-practice in overview modules: Foundry resource creation and CLI operations, current RBAC roles and scopes, project connections, private networking, continuous evaluation, per-user agent memory, file search, deterministic tool use, PII redaction, mixed-language Translator behavior, Custom Speech model lifecycle, Prompt Shields, image inpainting and mask requirements, multimodal safety, Document Intelligence versus Content Understanding, normalized images, and integrated vectorization.
-
-## Contributing questions
-
-Contributions should preserve the integrity of the project:
-
-1. Write original scenarios and answer choices in your own words.
-2. Do not submit exam dumps, recalled live questions, confidential material, or content copied from commercial practice tests.
-3. Align each item to a current AI-103 objective.
-4. Cite an authoritative Microsoft Learn page that supports the correct answer.
-5. Include a useful explanation of why the answer is correct.
-6. Assign a stable `skillId`, focused topic tags, a variant group, and a verification date.
-7. Keep question IDs unique and preserve all configured answer types.
-8. Run `npm test` before opening a pull request.
-
-## Troubleshooting
-
-### Node.js version error
-
-Install Node.js 22.13.0 or newer, restart the terminal, and confirm the active version with `node --version`.
-
-### Dependencies fail to install
-
-Use the lockfile-based installation from the repository root:
+Para ejecutar la compilación completa y todas las pruebas automatizadas (validación de esquema, equilibrio de longitud de distractores, sintaxis JSON/Python en preguntas de código, casos prácticos y HTML renderizado):
 
 ```bash
-npm ci
+npm test
 ```
 
-If the project was copied with an old `node_modules` directory from another operating system, remove that directory and run `npm ci` again.
+## Comandos disponibles
 
-### The default port is already in use
+| Comando | Propósito |
+| --- | --- |
+| `npm run dev` | Inicia el servidor de desarrollo local |
+| `npm run dev:pages` | Inicia el servidor de desarrollo del sitio estático |
+| `npm run build` | Genera la compilación de producción |
+| `npm run build:pages` | Genera la compilación estática para GitHub Pages en `out/` |
+| `npm run start` | Sirve la compilación de producción localmente |
+| `npm run preview:pages` | Previsualiza localmente la compilación estática |
+| `npm test` | Compila ambos objetivos y ejecuta todas las pruebas |
 
-Follow the alternative local URL printed by the development server, or stop the process currently using port 3000.
+## Despliegue en GitHub Pages
 
-### A previous attempt keeps appearing
+El repositorio incluye un flujo de GitHub Actions (`.github/workflows/deploy-pages.yml`) que ejecuta las pruebas, genera la compilación estática y publica el sitio:
 
-Start a new attempt from the simulator. Use **Reset question history** on the entry screen to restart question rotation without affecting source files. To remove all locally saved data, clear site data for the simulator's local URL in your browser settings.
+1. Sube el proyecto a tu repositorio de GitHub con la rama principal `main`.
+2. En GitHub, abre **Settings → Pages**.
+3. En **Build and deployment**, selecciona **GitHub Actions** como origen (**Source**).
+4. En la pestaña **Actions**, ejecuta **Deploy to GitHub Pages** (o haz push a `main`).
 
-## Disclaimer
+## Estructura del proyecto
 
-Microsoft, Azure, Microsoft Foundry, and Microsoft Learn are trademarks of Microsoft Corporation. Their use here is descriptive only and does not imply sponsorship or endorsement.
+| Ruta | Descripción |
+| --- | --- |
+| `app/ExamSimulator.tsx` | Pantallas del examen, navegación, puntuación, revisión y persistencia |
+| `app/questions.ts` | Tipos base, banco principal, casos prácticos y exportaciones |
+| `app/questionBank/` | Expansiones modulares por dominio, casos prácticos, secuencias de decisiones, metadatos y fuentes |
+| `app/questionEnhancements.ts` | Reescritura de distractores para el banco de preguntas |
+| `app/questionSelection.ts` | Selección por intento equilibrada por dominio, formato, lenguaje de código e historial |
+| `app/questionHistory.ts` | Historial local de exposición en el navegador |
+| `app/optionShuffle.ts` | Aleatorización determinista de opciones por intento |
+| `static-site/` | Punto de entrada para la compilación estática |
+| `tests/` | Pruebas de banco de preguntas, selección, aleatorización, renderizado y compilación |
 
-Passing this practice simulator does not guarantee a passing result on the certification exam. Microsoft uses its own item selection, scoring, unscored questions, and exam-delivery rules.
+## Referencias oficiales
 
-## License
+El banco está alineado con las aptitudes medidas por Microsoft a **abril de 2026**:
 
-This project is available under the [MIT License](LICENSE).
+- [Guía de estudio oficial de AI-103](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-103)
+- [Curso oficial AI-103T00](https://learn.microsoft.com/en-us/training/courses/ai-103t00)
+- [Certificación Azure AI Apps and Agents Developer Associate](https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-apps-and-agents-developer-associate/)
+- [Documentación de Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/)
+- [Documentación de Azure AI Search](https://learn.microsoft.com/en-us/azure/search/)
+- [Documentación de Azure AI services](https://learn.microsoft.com/en-us/azure/ai-services/)
+
+## Créditos y descargo de responsabilidad
+
+- **Repositorio original**: [sefstratiou-ai/ai-103-practice-exam](https://github.com/sefstratiou-ai/ai-103-practice-exam) — crédito completo al creador original por el simulador, su calibración y las preguntas base.
+- Microsoft, Azure, Microsoft Foundry y Microsoft Learn son marcas registradas de Microsoft Corporation. Su uso aquí es exclusivamente descriptivo y no implica patrocinio ni respaldo.
+- Aprobar este simulador de práctica no garantiza aprobar el examen de certificación oficial.
+
+## Licencia
+
+Este proyecto se distribuye bajo la [Licencia MIT](LICENSE), conservando la licencia del repositorio original.

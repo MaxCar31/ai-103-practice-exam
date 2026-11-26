@@ -18,7 +18,7 @@ type SelectedBase = Metadata & {
   section?: SectionId;
   domain: Domain;
   objective: string;
-  difficulty: "Intermediate" | "Advanced";
+  difficulty: "Intermedio" | "Avanzado";
   stem: string;
   context?: string;
   explanation: string;
