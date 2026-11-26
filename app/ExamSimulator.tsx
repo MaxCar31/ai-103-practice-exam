@@ -31,6 +31,7 @@ import {
 
 type ExamScreen =
   | "welcome"
+  | "theory"
   | "agreement"
   | "overview"
   | "exam"
@@ -492,6 +493,7 @@ export default function ExamSimulator() {
         if (
           parsed.version === 4 &&
           parsed.screen !== "welcome" &&
+          parsed.screen !== "theory" &&
           parsed.questionIds?.length === EXAM_QUESTION_COUNT
         ) {
           restoredAttempt = {
@@ -514,7 +516,7 @@ export default function ExamSimulator() {
   }, []);
 
   useEffect(() => {
-    if (!hydrated || screen === "welcome" || screen === "agreement") return;
+    if (!hydrated || screen === "welcome" || screen === "theory" || screen === "agreement") return;
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(attemptState));
   }, [attemptState, hydrated, screen]);
 
@@ -894,6 +896,14 @@ export default function ExamSimulator() {
               <span><strong>Modo de estudio</strong><small>Sin límite de tiempo · retroalimentación inmediata y explicaciones</small></span>
               <span className="mode-arrow">→</span>
             </button>
+            <div className="theory-section">
+              <div className="theory-section-label">Material de consulta</div>
+              <button className="mode-card theory-card" type="button" onClick={() => setScreen("theory")}>
+                <span className="mode-icon theory" aria-hidden="true">📘</span>
+                <span><strong>Estudiar teoría · Ver CheatSheet</strong><small>Consulta la guía visual completa de AI-103 antes de practicar</small></span>
+                <span className="mode-arrow">→</span>
+              </button>
+            </div>
             {savedAttempt && (
               <button className="resume-button" onClick={() => resumeAttempt(savedAttempt)}>
                 <span>Reanudar intento guardado</span>
@@ -928,6 +938,37 @@ export default function ExamSimulator() {
           <span>Laboratorio de práctica AI-103</span>
           <span>Esquema: aptitudes medidas al 16 de abril de 2026</span>
         </footer>
+      </main>
+    );
+  }
+
+  if (screen === "theory") {
+    return (
+      <main className="theory-shell">
+        <header className="setup-header theory-header">
+          <div className="brand-lockup">
+            <MicrosoftMark />
+            <span>AI-103 · Guía de teoría y CheatSheet</span>
+          </div>
+          <div className="theory-actions">
+            <a
+              className="secondary-button theory-link-button"
+              href="AI-103_CheatSheet.html"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Abrir en nueva pestaña ↗
+            </a>
+            <button className="primary-button" type="button" onClick={() => setScreen("welcome")}>
+              ← Volver al menú principal
+            </button>
+          </div>
+        </header>
+        <iframe
+          className="theory-frame"
+          src="AI-103_CheatSheet.html"
+          title="AI-103 Hoja de repaso completa"
+        />
       </main>
     );
   }

@@ -1,0 +1,2910 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>AI-103 Hoja de repaso COMPLETA — Desarrollo de aplicaciones y agentes de IA en Azure</title>
+<meta content="Hoja de repaso completa para Microsoft AI-103: cinco dominios, decisiones de arquitectura, agentes, RAG, visión, Language, Speech, Document Intelligence, Azure AI Search, código y trampas de examen." name="description"/>
+<link href="assets/fonts.css" rel="stylesheet"/>
+<style>
+/* ---------------------------------------------------------------------------
+  AI-103 cheat sheet — 1920px reference board with auto-expanding height.
+
+   Authored at 1920px width so the visual grid remains stable while the expanded
+   reference can grow vertically without clipping.
+   Nothing here uses viewport units or media queries: the board never changes
+   size, and tools/render-cheatsheet.mjs fails the build if content spills
+   past the bottom edge.
+
+   Fonts are self-hosted (assets/fonts.css) and icons are an inlined sprite of
+   Microsoft's Fluent UI System Icons. No CDN is involved anywhere.
+   --------------------------------------------------------------------------- */
+
+:root {
+  --page: #FFFFFF;
+  --ink: #0B1622;
+  --body: #223140;
+  --dim: #5B7085;
+  --hair: #DCE4EC;
+  --wash: #F5F8FB;
+
+  --navy: #0B2136;
+  --navy-2: #06182A;
+  --gold: #FFC53D;
+
+  /* one hue per skill area, carried consistently everywhere they appear */
+  --c1: #1B5FA8;
+  --c2: #6D3A9E;
+  --c3: #0E7C63;
+  --c4: #BC4B10;
+  --c5: #AB2733;
+  --c6: #2F4256;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #2B3644;
+  overflow-x: hidden;
+  overflow-y: scroll;
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  color: var(--body);
+  font-feature-settings: 'kern' 1, 'liga' 1, 'cv05' 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scaled to the window by the inline script above, so a narrow screen
+   scrolls only vertically. Defaults to 1 when the script does not run. */
+.board {
+  transform: scale(var(--board-scale, 1));
+  transform-origin: top left;
+  width: 1920px;
+  min-height: 8000px;
+  height: auto;
+  margin: 0 auto;
+  background: var(--page);
+  padding: 34px 34px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+  overflow: hidden;
+}
+
+/* The board is a fixed-height flex column, so its children would otherwise
+   shrink to fit rather than overflow — which silently squashes the layout and
+   hides the fact that the board is too short. Pinning every child to its
+   natural height makes any overrun visible, and the renderer fails the build
+   on it. */
+.board > * { flex: 0 0 auto; }
+
+/* --- icons -------------------------------------------------------------- */
+
+.ic { width: 22px; height: 22px; flex: none; fill: currentColor; }
+.ic-l { width: 27px; height: 27px; }
+.ic-s { width: 18px; height: 18px; }
+
+/* --- masthead ----------------------------------------------------------- */
+
+.masthead {
+  display: grid;
+  grid-template-columns: 1fr 660px;
+  background: var(--navy);
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+.masthead .left { padding: 32px 40px 34px; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 2px solid #2E4A66;
+  border-radius: 8px;
+  padding: 7px 15px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 18px;
+}
+
+h1 {
+  font-family: 'Barlow Condensed', 'Inter', sans-serif;
+  font-size: 116px;
+  font-weight: 700;
+  line-height: .86;
+  letter-spacing: .006em;
+  color: #fff;
+  text-transform: uppercase;
+}
+
+h1 em { font-style: normal; color: var(--gold); }
+
+.tagline { font-size: 30px; font-weight: 500; color: #A9BED1; margin-top: 17px; line-height: 1.27; }
+
+.earns {
+  margin-top: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, .08);
+  border-radius: 9px;
+  padding: 10px 17px;
+  font-size: 20px;
+  color: #C6D6E4;
+}
+
+.earns b { color: #fff; font-weight: 700; }
+.earns .ic { color: #4ADE9B; }
+
+.overview { background: var(--navy-2); padding: 30px 36px; }
+
+.overview h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: .19em;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 2px solid #16344E;
+}
+
+.overview dl { display: grid; grid-template-columns: 240px 1fr; gap: 10px 14px; }
+.overview dt { font-size: 19.5px; color: #7591AB; font-weight: 500; }
+.overview dd { font-size: 19.5px; color: #EEF4F9; font-weight: 700; }
+
+/* --- weight bar ---------------------------------------------------------- */
+
+.weights {
+  border: 2px solid var(--hair);
+  border-radius: 13px;
+  padding: 17px 21px 19px;
+  background: var(--wash);
+}
+
+.weights .cap {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 13px;
+}
+
+.weights .cap b {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.weights .cap span { font-size: 19.5px; color: var(--dim); }
+
+.bar { display: flex; gap: 4px; height: 54px; }
+
+.seg {
+  background: var(--tone);
+  border-radius: 6px;
+  color: #fff;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  overflow: hidden;
+}
+
+.seg .t { font-size: 18px; font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seg .p { font-size: 21px; font-weight: 800; letter-spacing: .01em; }
+
+/* --- section strips ------------------------------------------------------ */
+
+.strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 13px; margin-top: 5px; }
+
+.strip .ic { color: var(--ink); }
+
+.strip h2 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.strip .hint { font-size: 20px; color: var(--dim); font-weight: 500; white-space: normal; }
+.strip::after { content: ""; flex: 1 1 80px; height: 3px; background: var(--hair); border-radius: 2px; }
+
+/* --- cards --------------------------------------------------------------- */
+
+.grid { display: grid; gap: 16px; align-items: stretch; }
+.g5 { grid-template-columns: repeat(5, 1fr); }
+.g4 { grid-template-columns: repeat(4, 1fr); }
+.g3 { grid-template-columns: repeat(3, 1fr); }
+.g2 { grid-template-columns: 1.18fr 1fr; }
+.g2-even { grid-template-columns: repeat(2, 1fr); }
+
+.card {
+  border: 2px solid var(--hair);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+.card > .hd {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  background: var(--tone, var(--c6));
+  color: #fff;
+  padding: 13px 16px;
+}
+
+.card > .hd .n {
+  flex: none;
+  width: 33px;
+  height: 33px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, .23);
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.card > .hd h3 { font-size: 22px; font-weight: 700; line-height: 1.13; letter-spacing: -.008em; }
+
+/* Inverted rather than a translucent white wash: white text on the tone
+   lightened by 21% measured 3.49:1 on the teal card. A solid white pill with
+   the tone as the text colour clears AA on all five hues. */
+.card > .hd .pct {
+  margin-left: auto;
+  flex: none;
+  background: #fff;
+  color: var(--tone);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.card > .bd { padding: 15px 16px 16px; flex: 1; }
+
+/* --- content bits -------------------------------------------------------- */
+
+h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18.5px;
+  font-weight: 800;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  color: var(--tone, var(--c6));
+  margin: 16px 0 8px;
+}
+
+.bd > h4:first-child { margin-top: 0; }
+
+ul { list-style: none; }
+
+ul li {
+  position: relative;
+  padding-left: 17px;
+  font-size: 19px;
+  line-height: 1.35;
+  margin-bottom: 7px;
+}
+
+ul li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 10px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tone, var(--c6));
+  opacity: .55;
+}
+
+ul li:last-child { margin-bottom: 0; }
+
+.lede { font-size: 19px; line-height: 1.38; margin-bottom: 11px; }
+b, strong { color: var(--ink); font-weight: 700; }
+
+table { width: 100%; border-collapse: collapse; }
+
+th {
+  text-align: left;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--dim);
+  padding: 0 9px 6px 0;
+  border-bottom: 2px solid var(--hair);
+}
+
+td {
+  font-size: 19px;
+  line-height: 1.31;
+  padding: 8px 9px 8px 0;
+  border-bottom: 1px solid #EDF2F6;
+  vertical-align: top;
+}
+
+tr:last-child td { border-bottom: 0; padding-bottom: 0; }
+td:last-child, th:last-child { padding-right: 0; }
+.win { color: var(--tone, var(--c6)); font-weight: 700; }
+
+code {
+  font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  font-size: 16.5px;
+  font-weight: 500;
+  background: var(--wash);
+  border: 1px solid var(--hair);
+  border-radius: 4px;
+  padding: 1px 5px;
+  color: #1A4A6B;
+  white-space: nowrap;
+}
+
+.tip {
+  display: flex;
+  gap: 9px;
+  margin-top: 11px;
+  background: color-mix(in srgb, var(--tone, var(--c6)) 6%, white);
+  border-left: 5px solid var(--tone, var(--c6));
+  border-radius: 0 8px 8px 0;
+  padding: 10px 13px;
+  font-size: 18.5px;
+  line-height: 1.33;
+}
+
+.tip .ic { margin-top: 1px; color: var(--tone, var(--c6)); }
+.tip em { font-style: normal; color: var(--tone, var(--c6)); font-weight: 800; }
+
+.pills { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 2px solid var(--hair);
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-size: 18.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.pill.on { border-color: var(--tone); color: var(--tone); background: color-mix(in srgb, var(--tone) 7%, white); }
+.pill .ic { color: var(--tone); }
+
+dl.kv { display: grid; grid-template-columns: auto 1fr; gap: 7px 13px; font-size: 19px; }
+dl.kv dt { font-weight: 700; color: var(--ink); white-space: nowrap; }
+dl.kv dd { line-height: 1.3; }
+
+/* --- endpoint paths -------------------------------------------------------- */
+
+/* Inline <code> is nowrap everywhere else on the sheet, which is right for
+   short identifiers and wrong for a 55-character endpoint: the project path is
+   557px of text in a 415px column, so it was being clipped by the card's
+   overflow:hidden and losing its tail. These two wrap at the <wbr> before the
+   path segment instead. */
+dl.paths { margin-top: 12px; }
+
+dl.paths dt {
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-top: 9px;
+}
+
+dl.paths dt:first-child { margin-top: 0; }
+dl.paths dd { margin-top: 3px; }
+
+dl.paths code {
+  display: inline-block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  font-size: 16px;
+}
+
+/* --- pull quote ----------------------------------------------------------- */
+
+blockquote.quote {
+  margin: 0 0 12px;
+  padding: 12px 15px;
+  background: var(--wash);
+  border-left: 5px solid var(--tone, var(--c6));
+  border-radius: 0 8px 8px 0;
+}
+
+blockquote.quote p { font-size: 18px; line-height: 1.34; color: var(--body); }
+
+blockquote.quote cite {
+  display: block;
+  margin-top: 7px;
+  font-style: normal;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--tone, var(--c6));
+}
+
+/* --- glossary ------------------------------------------------------------ */
+
+dl.gl { font-size: 18px; line-height: 1.3; }
+
+dl.gl dt {
+  font-weight: 700;
+  color: var(--tone, var(--ink));
+  margin-top: 9px;
+}
+
+dl.gl dt:first-child { margin-top: 0; }
+dl.gl dd { color: var(--body); }
+dl.gl code { font-size: 15.5px; }
+
+figure { margin: 0; }
+figcaption { font-size: 17.5px; color: var(--dim); margin-top: 9px; line-height: 1.32; }
+svg.diagram { width: 100%; display: block; }
+
+/* --- severity matrix ------------------------------------------------------ */
+
+.matrix { display: grid; grid-template-columns: 1.5fr repeat(4, 1fr); gap: 3px; font-size: 17px; }
+
+.matrix .h {
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--dim);
+  padding: 0 0 5px;
+  text-align: center;
+}
+
+.matrix .rh { font-weight: 700; color: var(--ink); font-size: 17.5px; display: flex; align-items: center; padding-right: 6px; }
+
+.matrix .c {
+  height: 34px;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 16px;
+  color: #fff;
+}
+
+.s0 { background: #C9D6E2; color: #33475C; }
+.s1 { background: #7FB069; }
+.s2 { background: #E0A32E; }
+.s3 { background: #C0392B; }
+
+/* --- timeline ------------------------------------------------------------- */
+
+.timeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+.stage { border: 2px solid var(--hair); border-radius: 10px; padding: 14px 16px; }
+.stage.now { border-color: var(--c3); border-width: 3px; background: #F0FAF7; }
+.stage .code { font-family: 'Barlow Condensed', sans-serif; font-size: 44px; font-weight: 700; color: var(--ink); line-height: .96; }
+.stage.now .code { color: var(--c3); }
+.stage .name { font-size: 18px; color: var(--dim); margin: 7px 0 10px; line-height: 1.26; }
+
+.tag {
+  display: inline-block;
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  border-radius: 5px;
+  padding: 4px 10px;
+}
+
+.tag.dead { background: #FAE7E7; color: #982525; }
+.tag.live { background: #D7F2E7; color: #0A6349; }
+
+/* --- footer --------------------------------------------------------------- */
+
+.colophon {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 30px;
+  padding: 17px 6px 20px;
+  font-size: 17.5px;
+  line-height: 1.4;
+  color: var(--dim);
+  border-top: 2px solid var(--hair);
+}
+
+.colophon strong { color: var(--ink); }
+.colophon .right { text-align: right; }
+
+/* --- expanded study-guide reference --------------------------------------- */
+.expanded-note {
+  border: 2px solid #B7C8D8;
+  border-radius: 13px;
+  padding: 18px 22px;
+  background: linear-gradient(135deg, #F7FAFD 0%, #EEF5FA 100%);
+  font-size: 19px;
+  line-height: 1.42;
+}
+.expanded-note b { color: var(--navy); }
+.expanded-note .kicker {
+  display: inline-block;
+  margin-right: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #fff;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+table.compact td { font-size: 17.2px; line-height: 1.27; padding: 6px 8px 6px 0; overflow-wrap: break-word; }
+table.compact th { font-size: 14.7px; }
+table code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: inline-block;
+  max-width: 100%;
+}
+table.compact code { font-size: 15.5px; }
+.small { font-size: 17px !important; line-height: 1.34 !important; }
+.mini { font-size: 15.8px !important; line-height: 1.3 !important; color: var(--dim); }
+.formula {
+  margin: 9px 0;
+  border: 2px solid var(--hair);
+  border-radius: 8px;
+  background: var(--wash);
+  padding: 10px 13px;
+  font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  font-size: 17px;
+  color: #17445F;
+  font-weight: 700;
+}
+pre.codebox {
+  margin: 10px 0 0;
+  padding: 12px 13px;
+  overflow: auto;
+  border: 2px solid var(--hair);
+  border-radius: 9px;
+  background: #F7FAFC;
+  color: #17364E;
+  font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  font-size: 14.2px;
+  line-height: 1.38;
+  white-space: pre-wrap;
+}
+pre.codebox b { color: #0B5C8F; }
+.two-col-list {
+  columns: 2;
+  column-gap: 28px;
+}
+.two-col-list li { break-inside: avoid; }
+.quickmap {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 9px;
+  margin-top: 12px;
+}
+.quickmap a {
+  display: block;
+  text-decoration: none;
+  border: 2px solid var(--hair);
+  border-radius: 9px;
+  padding: 9px 11px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 16.5px;
+  font-weight: 750;
+  line-height: 1.25;
+}
+.quickmap a:hover { border-color: #7C9BB5; background: #F6FAFD; }
+.ruleline {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 10px;
+  margin: 7px 0;
+  font-size: 18px;
+  line-height: 1.3;
+}
+.ruleline b { color: var(--tone, var(--c6)); }
+.checks li::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--tone, var(--c6));
+  opacity: .8;
+}
+.tag.verify { background:#FFF2CC; color:#7A5600; }
+.tag.preview { background:#EAE5FA; color:#5D3E9B; }
+
+</style>
+<link href="https://rahulmahadik.github.io/ai-103-certification-study-guide/cheatsheet.html" rel="canonical"/>
+</head>
+<body>
+<script>
+  // Fit the fixed-width board to the window: vertical scroll only.
+  (function () {
+    var BOARD_W = 1920;
+    function fit() {
+      var k = Math.min(1, document.documentElement.clientWidth / BOARD_W);
+      document.documentElement.style.setProperty('--board-scale', k);
+      var b = document.querySelector('.board');
+      if (b) document.body.style.height = (b.offsetHeight * k) + 'px';
+    }
+    addEventListener('resize', fit);
+    addEventListener('load', fit);
+    fit();
+  })();
+</script>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<!-- Microsoft Fluent UI System Icons, MIT licensed.
+     Generated by tools/build-assets.mjs — do not edit by hand. -->
+<symbol id="i-certificate" viewBox="0 0 24 24"><path d="m12.23 5.64.91 1.86 2.05.29c.2.03.29.29.14.44l-1.48 1.44.35 2.03c.03.21-.19.37-.37.27L12 11.01l-1.83.96a.25.25 0 0 1-.37-.27l.35-2.03-1.48-1.44a.26.26 0 0 1 .14-.44l2.05-.3.91-1.85c.1-.19.37-.19.46 0M19 9a7 7 0 1 0-12 4.9v7.45c.08.55.71.84 1.18.51L12 19.18l3.82 2.68.09.06a.75.75 0 0 0 1.09-.67V13.9c1.24-1.26 2-3 2-4.9m-3.5 6.06v4.75l-3.07-2.16-.1-.06a.8.8 0 0 0-.76.06L8.5 19.8v-4.74a7 7 0 0 0 7 0M6.5 9a5.5 5.5 0 1 1 11 0 5.5 5.5 0 0 1-11 0"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 1 17 0 8.5 8.5 0 0 1-17 0M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 4.65a.75.75 0 0 0-1.5.1v6.1c.06.37.37.65.75.65h4.1a.75.75 0 0 0-.1-1.5H12V6.65"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><path d="M12 2q1.82 0 3.42.6l-1.19 1.2a8.51 8.51 0 1 0 5.97 5.97l1.2-1.2Q22 10.2 22 12A10 10 0 1 1 12 2m0 4q.78 0 1.5.19v1.57a4.5 4.5 0 1 0 2.74 2.74h1.57A6.01 6.01 0 1 1 12 6m2 6a2 2 0 1 1-1.22-1.84l1.72-1.72V5.25q0-.31.22-.53l2.5-2.5a.75.75 0 0 1 1.28.53V5.5h2.75a.75.75 0 0 1 .53 1.28l-2.5 2.5a.8.8 0 0 1-.53.22h-3.19l-1.72 1.72q.15.36.16.78m4.44-4 1-1h-1.69a.75.75 0 0 1-.75-.75V4.56l-1 1v2.38l.06.06z"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 19.14c-.5.53-1.21.86-2 .86H3.75C2.78 20 2 19.22 2 18.25V5.75C2 4.78 2.78 4 3.75 4H10c.79 0 1.5.33 2 .86.5-.53 1.21-.86 2-.86h6.25c.97 0 1.75.78 1.75 1.75v12.5c0 .97-.78 1.75-1.75 1.75H14c-.79 0-1.5-.33-2-.86M3.5 5.75v12.5c0 .14.11.25.25.25H10c.69 0 1.25-.56 1.25-1.25V6.75c0-.69-.56-1.25-1.25-1.25H3.75a.25.25 0 0 0-.25.25m9.25 11.5c0 .69.56 1.25 1.25 1.25h6.25q.23-.02.25-.25V5.75a.25.25 0 0 0-.25-.25H14c-.69 0-1.25.56-1.25 1.25z"/></symbol>
+<symbol id="i-checklist" viewBox="0 0 24 24"><path d="M6.78 4.78a.75.75 0 0 0-1.06-1.06L3.75 5.69l-.47-.47a.75.75 0 0 0-1.06 1.06l1 1c.3.3.77.3 1.06 0zm14.47 13.23H9.65a.75.75 0 0 0 .1 1.5h11.5l.1-.01a.75.75 0 0 0-.1-1.5m0-6.51H9.65a.75.75 0 0 0 .1 1.5h11.6a.75.75 0 0 0-.1-1.5m0-6.5H9.65a.75.75 0 0 0 .1 1.5h11.6a.75.75 0 0 0-.1-1.5M6.78 17.78a.75.75 0 1 0-1.06-1.06l-1.97 1.97-.47-.47a.75.75 0 0 0-1.06 1.06l1 1c.3.3.77.3 1.06 0zm0-7.56c.3.3.3.77 0 1.06l-2.5 2.5c-.3.3-.77.3-1.06 0l-1-1a.75.75 0 1 1 1.06-1.06l.47.47 1.97-1.97c.3-.3.77-.3 1.06 0"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20m3.22 6.97-4.47 4.47-1.97-1.97a.75.75 0 0 0-1.06 1.06l2.5 2.5c.3.3.77.3 1.06 0l5-5a.75.75 0 1 0-1.06-1.06"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M3 3.75c0-.42.34-.75.75-.75h16.5c.62 0 .98.7.6 1.2L16.7 9.75l4.16 5.55c.38.5.02 1.2-.6 1.2H4.5v4.75c0 .38-.28.7-.65.74l-.1.01a.75.75 0 0 1-.74-.65l-.01-.1zm15.75.75H4.5V15h14.25l-3.6-4.8a.75.75 0 0 1 0-.9z"/></symbol>
+<symbol id="i-lightbulb" viewBox="0 0 24 24"><path d="M12 2c4 0 7.25 3.25 7.25 7.25q-.01 3.15-2.66 5.74a1 1 0 0 0-.18.27l-.03.1-1.13 4.9a2.25 2.25 0 0 1-2.02 1.73l-.17.01h-2.12c-.99 0-1.85-.65-2.14-1.58l-.05-.16-1.13-4.9a1 1 0 0 0-.2-.37q-2.53-2.47-2.66-5.44l-.01-.3v-.24a7.25 7.25 0 0 1 7.25-7m2.12 16.5H9.88l.33 1.42c.07.3.33.53.63.57l.1.01h2.12c.31 0 .59-.2.7-.48l.03-.1zM12 3.5a5.75 5.75 0 0 0-5.75 5.53v.5q.1 2.34 2.21 4.39.4.4.57.93l.05.17.46 1.98h4.92l.46-1.98q.12-.54.5-.97l.12-.13q2.1-2.05 2.2-4.4l.01-.27v-.22A5.75 5.75 0 0 0 12 3.5"/></symbol>
+<symbol id="i-warning" viewBox="0 0 24 24"><path d="M9.14 3.7a3.25 3.25 0 0 1 5.72 0l6.74 12.5a3.25 3.25 0 0 1-2.86 4.8H5.25a3.25 3.25 0 0 1-2.86-4.8zm4.4.72a1.75 1.75 0 0 0-3.08 0L3.7 16.92a1.75 1.75 0 0 0 1.54 2.58h13.5a1.75 1.75 0 0 0 1.53-2.58zM12 15a1 1 0 1 1 0 2 1 1 0 0 1 0-2m0-7.5c.41 0 .75.34.75.75v4.5a.75.75 0 0 1-1.5 0v-4.5c0-.41.34-.75.75-.75"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20m0 1.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17m0 7c.41 0 .75.34.75.75v5a.75.75 0 0 1-1.5 0v-5c0-.41.34-.75.75-.75M12 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M4 4h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6c0-1.1.9-2 2-2m11 1.5H4a.5.5 0 0 0-.5.5v7c0 .28.22.5.5.5h11a.5.5 0 0 0 .5-.5V6a.5.5 0 0 0-.5-.5M4.56 16a2 2 0 0 0 1.94 1.5h9a4 4 0 0 0 4-4v-5A2 2 0 0 0 18 6.56v6.94a2.5 2.5 0 0 1-2.5 2.5zm2.5 2.5A2 2 0 0 0 9 20h7.25A5.75 5.75 0 0 0 22 14.25V11a2 2 0 0 0-1.5-1.94v5.19c0 2.35-1.9 4.25-4.25 4.25z"/></symbol>
+<symbol id="i-cube" viewBox="0 0 24 24"><path d="M6.05 7.98a.75.75 0 0 1 .97-.43L12 9.44l4.98-1.9a.75.75 0 1 1 .54 1.41l-4.77 1.8v5.5a.75.75 0 1 1-1.5 0v-5.5l-4.77-1.8a.75.75 0 0 1-.43-.97m4.54-5.47c.9-.37 1.92-.37 2.82 0l7.5 3.04c.66.27 1.09.91 1.09 1.62v9.66c0 .7-.43 1.35-1.1 1.62l-7.5 3.04c-.9.36-1.9.36-2.8 0l-7.5-3.04c-.67-.27-1.1-.91-1.1-1.62V7.17c0-.71.43-1.35 1.1-1.62zm2.26 1.4a2.3 2.3 0 0 0-1.7 0l-7.5 3.03a.3.3 0 0 0-.15.23v9.66q0 .16.16.23l7.5 3.04c.54.22 1.14.22 1.69 0l7.5-3.04q.14-.07.15-.23V7.17q0-.17-.16-.23z"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M12 5.5a4.5 4.5 0 0 0-4.5 4.29.75.75 0 0 1-.74.71H6.5a3 3 0 1 0 0 6h11a3 3 0 1 0 0-6h-.26a.75.75 0 0 1-.74-.71A4.5 4.5 0 0 0 12 5.5M6.08 9.02a6 6 0 0 1 11.84 0A4.5 4.5 0 0 1 17.5 18h-11a4.5 4.5 0 0 1-.42-8.98"/></symbol>
+<symbol id="i-plug" viewBox="0 0 24 24"><path d="M19.49 5.57a5.97 5.97 0 0 1-1.9 8.96c-.64.35-1.42.14-1.94-.38l-5.8-5.8c-.52-.52-.73-1.3-.38-1.95a6 6 0 0 1 8.96-1.89l2.29-2.29a.75.75 0 1 1 1.06 1.06zm-2.02 7.26a4.5 4.5 0 1 0-6.3-6.3c-.27.35-.19.83.12 1.14l5.04 5.04c.31.3.8.39 1.14.12M3.28 21.78l2.3-2.29a5.97 5.97 0 0 0 8.95-1.9c.35-.64.14-1.42-.38-1.94l-5.8-5.8c-.52-.52-1.3-.73-1.95-.38a6 6 0 0 0-1.89 8.96l-2.29 2.29a.75.75 0 1 0 1.06 1.06m4.39-10.49 5.04 5.04c.3.31.39.8.12 1.14a4.5 4.5 0 1 1-6.3-6.3c.35-.27.83-.19 1.14.12"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="m8.07 18.94 6.5-14.5a.75.75 0 0 1 1.4.52l-.04.1-6.5 14.5a.75.75 0 0 1-1.4-.52zl6.5-14.5zm-5.85-7.47 4.25-4.25a.75.75 0 0 1 1.13.98l-.07.08L3.81 12l3.72 3.72a.75.75 0 0 1-.98 1.13l-.08-.07-4.25-4.25a.75.75 0 0 1-.07-.98zl4.25-4.25zm14.25-4.25a.75.75 0 0 1 .98-.07l.08.07 4.25 4.25c.27.27.3.68.07.98l-.07.08-4.25 4.25a.75.75 0 0 1-1.13-.98l.07-.08L20.19 12l-3.72-3.72a.75.75 0 0 1 0-1.06"/></symbol>
+<symbol id="i-branch" viewBox="0 0 24 24"><path d="M4 5.5a3.5 3.5 0 1 1 4.49 3.36 5.5 5.5 0 0 0 5.26 3.89h.33a3.5 3.5 0 1 1 0 1.5h-.33a7 7 0 0 1-5.5-2.67v3.5a3.5 3.5 0 1 1-1.5 0V8.92A3.5 3.5 0 0 1 4 5.5m3.5-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4m0 13a2 2 0 1 0 0 4 2 2 0 0 0 0-4m8-3a2 2 0 1 0 4 0 2 2 0 0 0-4 0"/></symbol>
+<symbol id="i-gauge" viewBox="0 0 24 24"><path d="M7.93 16.07a.75.75 0 1 1-1.06 1.06 7.25 7.25 0 0 1 6.8-12.19.75.75 0 1 1-.34 1.46 5.75 5.75 0 0 0-5.4 9.67m9.96-6.93c.39-.14.82.07.95.46a7.3 7.3 0 0 1-1.71 7.53.75.75 0 1 1-1.06-1.06 5.8 5.8 0 0 0 1.36-5.97.75.75 0 0 1 .46-.96m-2.01-2.47a.63.63 0 0 1 .96.76l-.13.25a355 355 0 0 1-3.02 5.67c-.12.2-.24.4-.32.5a1.88 1.88 0 0 1-2.94-2.33q.14-.16.41-.42l.68-.63a154 154 0 0 1 4.15-3.62zM22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M3.5 12a8.5 8.5 0 1 0 17 0 8.5 8.5 0 0 0-17 0"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><path d="M12 1a5 5 0 0 1 5 5v2.01c1.68.13 3 1.53 3 3.24v7.5c0 1.8-1.46 3.25-3.25 3.25h-9.5A3.25 3.25 0 0 1 4 18.75v-7.5a3.25 3.25 0 0 1 3-3.24V6a5 5 0 0 1 5-5M7.25 9.5c-.97 0-1.75.78-1.75 1.75v7.5c0 .97.78 1.75 1.75 1.75h9.5c.97 0 1.75-.78 1.75-1.75v-7.5c0-.97-.78-1.75-1.75-1.75zM12 13.75a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5M12 2.5A3.5 3.5 0 0 0 8.5 6v2h7V6A3.5 3.5 0 0 0 12 2.5"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M3 5.75c0-.41.34-.75.75-.75q3.99 0 7.8-2.85c.27-.2.63-.2.9 0Q16.26 5 20.25 5c.41 0 .75.34.75.75V11q0 .5-.04 1a7 7 0 0 0-1.46-.69V6.48a14.4 14.4 0 0 1-7.5-2.8 14.4 14.4 0 0 1-7.5 2.8V11c0 4.15 2.33 7.22 7.13 9.28q.4.84 1 1.52l-.36.15a.8.8 0 0 1-.54 0C5.96 19.68 3 16 3 11zM23 17.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0m-2.15-2.35a.5.5 0 0 0-.7 0l-3.65 3.64-1.65-1.64a.5.5 0 0 0-.7.7l2 2c.2.2.5.2.7 0l4-4a.5.5 0 0 0 0-.7"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.01 2.25q1.11.01 2.18.25c.32.07.55.33.59.65l.17 1.53a1.38 1.38 0 0 0 1.92 1.11l1.4-.61c.3-.13.64-.06.85.17a10 10 0 0 1 2.2 3.8c.1.3 0 .63-.26.82l-1.25.92a1.38 1.38 0 0 0 0 2.22l1.25.92c.26.19.36.52.27.82a10 10 0 0 1-2.2 3.8.75.75 0 0 1-.85.17l-1.4-.62a1.38 1.38 0 0 0-1.93 1.12l-.17 1.52a.75.75 0 0 1-.58.65 9.5 9.5 0 0 1-4.4 0 .75.75 0 0 1-.57-.65l-.17-1.52a1.38 1.38 0 0 0-1.93-1.11l-1.4.62a.75.75 0 0 1-.85-.18 10 10 0 0 1-2.2-3.8c-.1-.3 0-.63.26-.82l1.25-.92a1.38 1.38 0 0 0 0-2.22l-1.24-.92a.75.75 0 0 1-.28-.82 10 10 0 0 1 2.2-3.8c.23-.23.57-.3.86-.17l1.4.62c.4.17.86.15 1.25-.08.38-.22.63-.6.68-1.04l.17-1.53a.75.75 0 0 1 .58-.65q1.08-.24 2.2-.25m0 1.5q-.67 0-1.35.12l-.11.97a2.9 2.9 0 0 1-4.03 2.33l-.9-.4A8 8 0 0 0 4.29 9.1l.8.59a2.88 2.88 0 0 1 0 4.64l-.8.59a8 8 0 0 0 1.35 2.32l.9-.4a2.88 2.88 0 0 1 4.02 2.32l.1.99q1.35.22 2.7 0l.1-.99a2.88 2.88 0 0 1 4.02-2.32l.9.4a8 8 0 0 0 1.35-2.32l-.8-.59a2.88 2.88 0 0 1 0-4.64l.8-.59a8 8 0 0 0-1.35-2.32l-.9.4q-.55.24-1.15.24c-1.47 0-2.7-1.1-2.86-2.57l-.11-.97q-.68-.11-1.34-.12M12 8.25a3.75 3.75 0 1 1 0 7.5 3.75 3.75 0 0 1 0-7.5m0 1.5a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5"/></symbol>
+<symbol id="i-brain" viewBox="0 0 24 24"><path d="M14.5 2c1.64 0 3 1.22 3.22 2.8a3.88 3.88 0 0 1 2.08 6.63A4 4 0 0 1 22 15v.25a4 4 0 0 1-3.37 3.95A3.75 3.75 0 0 1 12 20.5a3.75 3.75 0 0 1-6.63-1.3A4 4 0 0 1 2 15.25V15a4 4 0 0 1 2.2-3.57 3.86 3.86 0 0 1 2.08-6.64A3.25 3.25 0 0 1 12 3.17C12.6 2.46 13.5 2 14.5 2m-5 1.5c-.97 0-1.75.78-1.75 1.75v.25c0 .41-.34.75-.75.75h-.12a2.37 2.37 0 1 0 0 4.75H7c1.16 0 2.12.89 2.24 2.02l.01.23v.4a2 2 0 1 1-1.5 0v-.48A.75.75 0 0 0 7 12.5H6A2.5 2.5 0 0 0 3.5 15v.25a2.5 2.5 0 0 0 2.5 2.5c.34 0 .63.23.72.54l.03.14a2.26 2.26 0 0 0 4.5-.18v-9h-.9a2 2 0 1 1 0-1.5h.9v-2.5c0-.97-.78-1.75-1.75-1.75m8.23 9a2 2 0 0 1-.98.85v.9c0 1.24-1 2.25-2.25 2.25h-1.75v1.75a2.26 2.26 0 0 0 4.5.18l.03-.14c.1-.31.38-.54.72-.54a2.5 2.5 0 0 0 2.5-2.5V15a2.5 2.5 0 0 0-2.5-2.5zM8.5 15a.5.5 0 1 0 0 1 .5.5 0 0 0 0-1m6-11.5c-.96 0-1.75.78-1.75 1.74V15h1.75c.41 0 .75-.34.75-.75v-.9a2 2 0 1 1 2.65-2.48 2.37 2.37 0 0 0-.77-4.62H17a.75.75 0 0 1-.75-.75v-.25c0-.97-.78-1.75-1.75-1.75M16 11a.5.5 0 1 0 0 1 .5.5 0 0 0 0-1M8.5 8a.5.5 0 1 0 0 1 .5.5 0 0 0 0-1"/></symbol>
+<symbol id="i-bot" viewBox="0 0 24 24"><path d="M17.75 14C19 14 20 15 20 16.25v.9c0 1.1-.47 2.14-1.3 2.85q-2.36 2-6.7 2t-6.7-2A3.8 3.8 0 0 1 4 17.16v-.91C4 15 5.01 14 6.25 14zm0 1.5H6.25a.75.75 0 0 0-.75.75v.9c0 .66.29 1.29.79 1.71Q8.17 20.5 12 20.5q3.83-.01 5.72-1.64c.5-.43.78-1.05.78-1.7v-.91a.75.75 0 0 0-.75-.75M11.9 2h.1c.38 0 .7.28.74.65l.01.1v.75h3.5c1.24 0 2.25 1 2.25 2.25v4.5c0 1.25-1 2.25-2.25 2.25h-8.5c-1.24 0-2.25-1-2.25-2.25v-4.5c0-1.24 1-2.25 2.25-2.25h3.5v-.75c0-.38.28-.7.65-.74L12 2zm4.35 3h-8.5a.75.75 0 0 0-.75.75v4.5c0 .42.34.75.75.75h8.5c.41 0 .75-.33.75-.75v-4.5a.75.75 0 0 0-.75-.75m-6.5 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5m4.5 0a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5"/></symbol>
+<symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M8.67 15.73q.37.27.83.27a1.4 1.4 0 0 0 1.33-.88l.61-1.86a2.9 2.9 0 0 1 1.82-1.81l1.78-.58a1.44 1.44 0 0 0-.06-2.74l-1.75-.57a2.9 2.9 0 0 1-1.82-1.82l-.58-1.78a1.45 1.45 0 0 0-2.73.02l-.59 1.8a2.9 2.9 0 0 1-1.77 1.78l-1.77.57a1.44 1.44 0 0 0 .01 2.73l1.76.57a2.9 2.9 0 0 1 1.82 1.83l.58 1.77q.15.44.53.7m-.38-4.25-.36-.4A4.4 4.4 0 0 0 6.21 10l-1.6-.5 1.61-.53A4.4 4.4 0 0 0 8.95 6.2l.52-1.58.51 1.59a4.4 4.4 0 0 0 2.79 2.77l1.61.52-1.58.52a4.4 4.4 0 0 0-2.78 2.77l-.51 1.59-.52-1.59q-.25-.71-.7-1.3m8.04 9.3q-.29-.2-.4-.55l-.34-1a1.3 1.3 0 0 0-.82-.83l-.99-.32A1.15 1.15 0 0 1 13 17a1.1 1.1 0 0 1 .77-1.08l1-.33a1.3 1.3 0 0 0 .8-.82l.33-.99a1.14 1.14 0 0 1 2.16-.02l.33 1.01a1.3 1.3 0 0 0 .82.82l.99.32a1.14 1.14 0 0 1 .04 2.17l-1.01.33a1.3 1.3 0 0 0-.82.82l-.32.99a1.14 1.14 0 0 1-1.76.56M15.3 17a2.8 2.8 0 0 1 1.7 1.7 2.8 2.8 0 0 1 1.7-1.7 2.8 2.8 0 0 1-1.72-1.7A2.8 2.8 0 0 1 15.3 17"/></symbol>
+<symbol id="i-flash" viewBox="0 0 24 24"><path d="M7.43 2.83C7.6 2.33 8.07 2 8.6 2h6.46c.85 0 1.45.84 1.18 1.65L14.8 8h3.96c1.1 0 1.67 1.33.9 2.12L8.59 21.54c-1.06 1.08-2.88.1-2.55-1.38l1.27-5.66-1.56-.01c-1.21 0-2.05-1.2-1.65-2.34zm1.35.67-3.26 9.16c-.06.16.06.33.23.33l2.5.01a.75.75 0 0 1 .73.91L7.51 20.5 18.16 9.5h-4.41a.75.75 0 0 1-.71-.99L14.7 3.5z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="M16.1 17.16a8 8 0 1 1 1.06-1.06l4.62 4.62a.75.75 0 1 1-1.06 1.06zM17.5 11a6.5 6.5 0 1 0-13 0 6.5 6.5 0 0 0 13 0"/></symbol>
+<symbol id="i-database" viewBox="0 0 24 24"><path d="M4 6c0-.7.32-1.3.77-1.78a6 6 0 0 1 1.8-1.2A14 14 0 0 1 12 2c2.08 0 4 .38 5.43 1.02q1.1.48 1.8 1.2c.45.49.77 1.09.77 1.78v12c0 .7-.32 1.3-.77 1.78q-.7.72-1.8 1.2A14 14 0 0 1 12 22c-2.08 0-4-.38-5.43-1.02a6 6 0 0 1-1.8-1.2A2.6 2.6 0 0 1 4 18zm1.5 0c0 .2.09.46.37.75q.4.46 1.31.86c1.2.54 2.9.89 4.82.89s3.62-.35 4.82-.89q.9-.4 1.31-.86c.28-.3.37-.54.37-.75s-.09-.46-.37-.75q-.4-.46-1.31-.86c-1.2-.54-2.9-.89-4.82-.89s-3.62.35-4.82.89q-.9.4-1.31.86c-.28.3-.37.54-.37.75m13 2.4a7 7 0 0 1-1.07.58A14 14 0 0 1 12 10c-2.08 0-4-.38-5.43-1.02A7 7 0 0 1 5.5 8.4V18c0 .2.09.46.37.75q.4.46 1.31.86c1.2.54 2.9.89 4.82.89s3.62-.35 4.82-.89q.9-.4 1.31-.86c.28-.3.37-.54.37-.75z"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M9.56 3a7.5 7.5 0 0 0-6.8 10.67l-.72 2.84c-.23.92.59 1.75 1.5 1.53l2.93-.7q1.44.64 3.1.66a7.5 7.5 0 0 0 0-15m-6 7.5a6 6 0 1 1 3.33 5.37l-.24-.12-.27.07-2.78.66.69-2.7.07-.28-.13-.25a6 6 0 0 1-.67-2.75m11 10.5a7.5 7.5 0 0 1-5.1-2 8 8 0 0 0 2.18-.26 6 6 0 0 0 5.6.13l.24-.12.26.07c.92.22 1.96.44 2.74.6-.18-.74-.41-1.75-.64-2.64l-.07-.28.13-.25a5.97 5.97 0 0 0-2.09-7.8 8 8 0 0 0-.8-2.04 7.5 7.5 0 0 1 4.35 10.26l.67 2.8c.2.9-.57 1.7-1.47 1.5-.72-.15-1.87-.39-2.91-.63q-1.43.64-3.09.66"/></symbol>
+<symbol id="i-function" viewBox="0 0 24 24"><path d="M12.48 3.83A1.75 1.75 0 0 0 9.7 5.12L9.54 7.5h2.71a.75.75 0 0 1 0 1.5H9.44l-.6 9a3.25 3.25 0 0 1-5.39 2.24l-.2-.18a.75.75 0 0 1 1-1.12l.19.17c1.09.95 2.8.24 2.9-1.2L7.94 9H5.74a.75.75 0 0 1 0-1.5h2.28l.17-2.48a3.25 3.25 0 0 1 5.17-2.4l.38.28a.75.75 0 1 1-.9 1.2zm1.23 8.93a.75.75 0 0 0-1.15-.22l-.32.28a.75.75 0 1 1-.98-1.14l.32-.28a2.25 2.25 0 0 1 3.46.66l.98 1.86 2.7-2.7a.75.75 0 1 1 1.06 1.06l-3.03 3.03 1.54 2.93c.22.42.78.53 1.15.22l.32-.28a.75.75 0 0 1 .98 1.14l-.32.28c-1.1.94-2.79.61-3.46-.67l-1.32-2.5-3.36 3.35a.75.75 0 1 1-1.06-1.06l3.69-3.69z"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20m2.94 14.5H9.06c.65 2.41 1.79 4 2.94 4s2.29-1.59 2.94-4m-7.43 0H4.79a8.5 8.5 0 0 0 4.09 3.41q-.79-1.25-1.27-3.02zm11.7 0H16.5c-.32 1.33-.79 2.5-1.37 3.41a8.5 8.5 0 0 0 3.9-3.13zM7.1 10H3.74v.02a8.5 8.5 0 0 0 .3 4.98h3.18a20 20 0 0 1-.13-5m8.3 0H8.6a19 19 0 0 0 .14 5h6.52a19 19 0 0 0 .14-5m4.87 0h-3.35a21 21 0 0 1-.13 5h3.18a8.5 8.5 0 0 0 .3-5M8.88 4.09h-.02a8.5 8.5 0 0 0-4.61 4.4l3.05.01c.31-1.75.86-3.28 1.58-4.41m3.12-.6-.12.01c-1.26.12-2.48 2.12-3.05 5h6.34c-.56-2.87-1.78-4.87-3.04-5zm3.12.6.1.17A13 13 0 0 1 16.7 8.5h3.05a8.5 8.5 0 0 0-4.34-4.29z"/></symbol>
+<symbol id="i-document" viewBox="0 0 24 24"><path d="M6 2a2 2 0 0 0-2 2v16c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L13.6 2.6A2 2 0 0 0 12.17 2zm-.5 2c0-.28.22-.5.5-.5h6V8c0 1.1.9 2 2 2h4.5v10a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5zm11.88 4.5H14a.5.5 0 0 1-.5-.5V4.62z"/></symbol>
+<symbol id="i-beaker" viewBox="0 0 24 24"><path d="M8 4.5h1v6.24q0 .57-.27 1.07l-3.59 6.6A1.75 1.75 0 0 0 6.68 21h10.64a1.75 1.75 0 0 0 1.54-2.59l-3.59-6.6q-.27-.5-.27-1.07V4.5h1A.75.75 0 0 0 16 3H8a.75.75 0 0 0 0 1.5m2.5 6.24V4.5h3v6.24q0 .95.45 1.79l.8 1.47h-5.5l.8-1.47q.45-.84.45-1.8M8.43 15.5h7.14l1.97 3.63a.25.25 0 0 1-.22.37H6.68a.25.25 0 0 1-.22-.37z"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M5.75 3C6.99 3 8 4 8 5.25v13.5a2.25 2.25 0 1 1-4.5 0V5.25C3.5 4 4.5 3 5.75 3m6.5 4c1.24 0 2.25 1 2.25 2.25v9.5a2.25 2.25 0 1 1-4.5 0v-9.5C10 8 11 7 12.25 7m6.5 4c1.24 0 2.25 1 2.25 2.25v5.5a2.25 2.25 0 1 1-4.5 0v-5.5c0-1.24 1-2.25 2.25-2.25m-13-6.5a.75.75 0 0 0-.75.75v13.5a.75.75 0 0 0 1.5 0V5.25a.75.75 0 0 0-.75-.75m6.5 4a.75.75 0 0 0-.75.75v9.5a.75.75 0 0 0 1.5 0v-9.5a.75.75 0 0 0-.75-.75m6.5 4a.75.75 0 0 0-.75.75v5.5a.75.75 0 0 0 1.5 0v-5.5a.75.75 0 0 0-.75-.75"/></symbol>
+<symbol id="i-scales" viewBox="0 0 24 24"><path d="M3 3.75c0-.41.34-.75.75-.75h16.5a.75.75 0 0 1 0 1.5h-1.04l2.73 6.72q.06.13.06.28a3.5 3.5 0 1 1-7 0q0-.15.06-.28l2.73-6.72h-5.04v12h4a2.25 2.25 0 0 1 0 4.5h-9.5a2.25 2.25 0 0 1 0-4.5h4v-12H6.21l2.73 6.72q.06.13.06.28a3.5 3.5 0 1 1-7 0q0-.15.06-.28L4.79 4.5H3.75A.75.75 0 0 1 3 3.75m3.5 15c0 .41.34.75.75.75h9.5a.75.75 0 0 0 0-1.5h-9.5a.75.75 0 0 0-.75.75m.85-6.5h-3.7a2 2 0 0 0 3.7 0m-.22-1.5L5.5 6.74l-1.63 4.01zM18.5 13.5a2 2 0 0 0 1.85-1.25h-3.7a2 2 0 0 0 1.85 1.25m-1.63-2.75h3.26L18.5 6.74z"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><path d="M17.75 3C19.55 3 21 4.46 21 6.25v11.5c0 1.8-1.46 3.25-3.25 3.25H6.25A3.25 3.25 0 0 1 3 17.75V6.25C3 4.45 4.46 3 6.25 3zm.58 16.4-5.8-5.69a.75.75 0 0 0-.97-.07l-.08.07-5.81 5.7q.28.09.58.09h11.5q.3 0 .58-.1l-5.8-5.69zm-.58-14.9H6.25c-.97 0-1.75.78-1.75 1.75v11.5q0 .3.1.6l5.83-5.7a2.25 2.25 0 0 1 3.02-.12l.12.11 5.83 5.7q.1-.27.1-.59V6.25c0-.97-.78-1.75-1.75-1.75m-2.5 2a2.25 2.25 0 1 1 0 4.5 2.25 2.25 0 0 1 0-4.5m0 1.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5"/></symbol>
+<symbol id="i-video" viewBox="0 0 24 24"><path d="M2 6.25C2 4.45 3.46 3 5.25 3h13.5C20.55 3 22 4.46 22 6.25v11.5c0 1.8-1.46 3.25-3.25 3.25H5.25A3.25 3.25 0 0 1 2 17.75zM5.25 4.5c-.97 0-1.75.78-1.75 1.75v11.5c0 .97.78 1.75 1.75 1.75h13.5c.97 0 1.75-.78 1.75-1.75V6.25c0-.97-.78-1.75-1.75-1.75zM9 9.25v5.5a1 1 0 0 0 1.48.88l5-2.75a1 1 0 0 0 0-1.76l-5-2.75A1 1 0 0 0 9 9.25"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><path d="M18.25 11c.38 0 .7.28.74.65l.01.1v.5a6.75 6.75 0 0 1-6.25 6.73v2.27a.75.75 0 0 1-1.5.1v-2.37A6.75 6.75 0 0 1 5 12.48v-.73a.75.75 0 0 1 1.5-.1v.6a5.25 5.25 0 0 0 5.03 5.25h.72a5.25 5.25 0 0 0 5.25-5.03v-.72c0-.41.34-.75.75-.75M12 2a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4m0 1.5A2.5 2.5 0 0 0 9.5 6v6a2.5 2.5 0 0 0 5 0V6A2.5 2.5 0 0 0 12 3.5"/></symbol>
+<symbol id="i-speaker" viewBox="0 0 24 24"><path d="M15 4.25a1.25 1.25 0 0 0-2.08-.93L8.42 7.3a.8.8 0 0 1-.49.19H4.25C3.01 7.5 2 8.5 2 9.75v4.5c0 1.24 1 2.25 2.25 2.25h3.68q.28 0 .5.19l4.49 3.99c.8.72 2.08.14 2.08-.93zM9.42 8.43l4.08-3.62v14.38l-4.08-3.63A2.3 2.3 0 0 0 7.93 15H4.25a.75.75 0 0 1-.75-.75v-4.5c0-.42.34-.75.75-.75h3.68c.55 0 1.08-.2 1.5-.57M19 5.9a.75.75 0 0 1 1.05.15 10 10 0 0 1 0 11.9.75.75 0 1 1-1.2-.9 8.5 8.5 0 0 0 0-10.1.75.75 0 0 1 .15-1.05m-1.85 2.47a.75.75 0 0 1 1.02.3 7 7 0 0 1 0 6.66.75.75 0 0 1-1.32-.72 5.5 5.5 0 0 0 0-5.22.75.75 0 0 1 .3-1.02"/></symbol>
+<symbol id="i-text" viewBox="0 0 24 24"><path d="M16.5 8a4.25 4.25 0 0 0 0 8.5h.5v4.75a.75.75 0 0 0 1.5 0V9.5h1v11.75a.75.75 0 0 0 1.5 0V9.5h.25a.75.75 0 0 0 0-1.5zm0 1.5h.5V15h-.5a2.75 2.75 0 1 1 0-5.5M2.75 5a.75.75 0 0 0 0 1.5h18.5a.75.75 0 0 0 0-1.5zm0 5a.75.75 0 0 0 0 1.5h8.55q.12-.8.46-1.5zm9.28 5H2.75a.75.75 0 0 0 0 1.5h10.67a5 5 0 0 1-1.4-1.5"/></symbol>
+<symbol id="i-translate" viewBox="0 0 24 24"><path d="M3.39 6a6 6 0 0 1 4.57-.47 3.3 3.3 0 0 1 2.24 1.94c.3.75.3 1.54.3 1.99v5.79a.75.75 0 0 1-1.5 0v-.3l-.4.22a6 6 0 0 1-3.75.76 3.5 3.5 0 0 1-2.8-2.95 3.4 3.4 0 0 1 1.9-3.7 7 7 0 0 1 4.12-.42q.51.1.92.2a3 3 0 0 0-.18-1.03c-.17-.42-.5-.83-1.27-1.06-1.7-.5-3.03.12-3.43.34A.75.75 0 0 1 3.39 6m4.42 4.33a5.3 5.3 0 0 0-3.21.3c-.9.43-1.21 1.28-1.07 2.1.14.86.74 1.57 1.58 1.73.94.17 1.95-.17 2.79-.61a8 8 0 0 0 1.1-.7v-2.51q-.45-.16-1.2-.3m8.68-3.3c.39.14.6.56.47.96q-.13.42-.27.94c.95-.1 1.87-.23 2.64-.41a.75.75 0 1 1 .34 1.46c-.97.23-2.15.4-3.34.48q-.16.83-.25 1.5a6 6 0 0 1 1.67-.24.75.75 0 0 1 1.5.03v.22a4.04 4.04 0 0 1 2.35 5.55 5 5 0 0 1-2.83 2.43.75.75 0 0 1-.54-1.4 3.5 3.5 0 0 0 2.02-1.68c.3-.64.32-1.34.1-1.95a2.6 2.6 0 0 0-1.28-1.4 7.6 7.6 0 0 1-2.29 4.04l.17.43a.75.75 0 1 1-1.42.48q-.63.33-1.24.47c-.72.15-1.56.1-2.13-.49-.87-.88-.82-2.27-.2-3.44a6 6 0 0 1 2.53-2.41q.09-.93.3-2.06-.99.01-1.84-.04a.75.75 0 0 1 .1-1.5q.95.06 2.07.03c.11-.48.27-1.07.42-1.52.13-.39.55-.6.95-.47m-2.06 7.38a4 4 0 0 0-1.15 1.3c-.44.84-.29 1.45-.05 1.7.06.05.26.17.74.06q.52-.11.98-.37a8 8 0 0 1-.52-2.69m1.75 1.66a7 7 0 0 0 1.42-2.85 5 5 0 0 0-1.67.37 9 9 0 0 0 .25 2.48"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M5.25 3.5c-.97 0-1.75.78-1.75 1.75v3a.75.75 0 0 1-1.5 0v-3C2 3.45 3.46 2 5.25 2h3a.75.75 0 0 1 0 1.5zm0 17c-.97 0-1.75-.78-1.75-1.75v-3a.75.75 0 0 0-1.5 0v3C2 20.55 3.46 22 5.25 22h3a.75.75 0 0 0 0-1.5zM20.5 5.25c0-.97-.78-1.75-1.75-1.75h-3a.75.75 0 0 1 0-1.5h3C20.55 2 22 3.46 22 5.25v3a.75.75 0 0 1-1.5 0zM18.75 20.5c.97 0 1.75-.78 1.75-1.75v-3a.75.75 0 0 1 1.5 0v3c0 1.8-1.46 3.25-3.25 3.25h-3a.75.75 0 0 1 0-1.5zM7.75 7a.75.75 0 0 0 0 1.5h8.5a.75.75 0 0 0 0-1.5zM7 11.75c0-.41.34-.75.75-.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.75.75 0 0 1-.75-.75M7.75 15a.75.75 0 0 0 0 1.5h4.5a.75.75 0 0 0 0-1.5z"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><path d="M5.25 3C4 3 3 4 3 5.25v2.5C3 9 4 10 5.25 10h.5v3.71q-.08.04-.13.12l-2.8 2.79a1.25 1.25 0 0 0 0 1.77l2.8 2.79c.48.49 1.28.49 1.76 0l2.8-2.8.11-.13H14v.5C14 20 15.01 21 16.25 21h2.5c1.24 0 2.25-1 2.25-2.25v-2.5c0-1.24-1-2.25-2.25-2.25h-2.5C15.01 14 14 15 14 16.25v.5H10.3q-.04-.07-.12-.13l-2.79-2.8-.13-.11v-3.7h.5C9 10 10 9 10 7.74v-2.5C10 4 9 3 7.75 3zM4.5 5.25c0-.42.33-.75.75-.75h2.5c.42 0 .75.33.75.75v2.5c0 .42-.33.75-.75.75h-2.5a.75.75 0 0 1-.75-.75zM4.06 17.5l2.44-2.44 2.44 2.44-2.44 2.44zm12.2-2h2.49c.41 0 .75.34.75.75v2.5c0 .42-.34.75-.75.75h-2.5a.75.75 0 0 1-.75-.75v-2.5c0-.41.34-.75.75-.75"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M13.7 4.28a1 1 0 1 0-1.4 1.43L17.67 11H4a1 1 0 1 0 0 2h13.66l-5.36 5.28a1 1 0 0 0 1.4 1.43l6.93-6.82c.5-.5.5-1.3 0-1.78z"/></symbol>
+<symbol id="i-people" viewBox="0 0 24 24"><path d="M14.75 10c.97 0 1.75.78 1.75 1.75v4.75a4.5 4.5 0 0 1-9 0v-4.75c0-.97.79-1.75 1.75-1.75zm0 1.5h-5.5a.25.25 0 0 0-.25.25v4.75a3 3 0 0 0 6 0v-4.75a.25.25 0 0 0-.25-.25m-11-1.5h3.38q-.53.63-.62 1.5H3.75a.25.25 0 0 0-.25.25V15a2.5 2.5 0 0 0 3.08 2.43q.13.76.45 1.43Q6.55 19 6 19a4 4 0 0 1-4-4v-3.25c0-.97.78-1.75 1.75-1.75m13.12 0h3.38c.97 0 1.75.78 1.75 1.75V15a4 4 0 0 1-5.03 3.87q.32-.68.46-1.44.27.07.57.07a2.5 2.5 0 0 0 2.5-2.5v-3.25a.25.25 0 0 0-.25-.25h-2.76a2.7 2.7 0 0 0-.62-1.5M12 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6m6.5 1a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5m-13 0a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5m6.5.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m6.5 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2m-13 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M12 9a4 4 0 1 1 0 8 4 4 0 0 1 0-8m0 1.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5m0-5a10 10 0 0 1 9.7 7.56.75.75 0 1 1-1.45.37 8.5 8.5 0 0 0-16.5 0 .75.75 0 0 1-1.45-.36A10 10 0 0 1 12 5.5"/></symbol>
+</svg>
+<section class="board" id="board-1">
+<!-- =========================== masthead =============================== -->
+<header class="masthead">
+<div class="left">
+<span class="badge"><svg class="ic ic-s"><use href="#i-certificate"></use></svg> Microsoft Certified · Associate</span>
+<h1>AI-103 <em>Hoja de repaso</em></h1>
+<p class="tagline">Desarrollo de aplicaciones y agentes de IA en Azure — versión ampliada para banco de preguntas,<br/>con decisiones, detalles de producto, sintaxis, código, troubleshooting y trampas frecuentes.</p>
+<span class="earns"><svg class="ic"><use href="#i-check"></use></svg> Otorga <b>Microsoft Certified: Azure AI Apps and Agents Developer Associate</b></span>
+</div>
+<div class="overview">
+<h2><svg class="ic ic-s"><use href="#i-info"></use></svg> Datos del examen</h2>
+<dl>
+<dt>Código del examen</dt><dd>AI-103</dd>
+<dt>Duración</dt><dd>120 minutos</dd>
+<dt>Puntuación mínima</dt><dd>700 de 1000</dd>
+<dt>Aptitudes medidas desde</dt><dd>16 de abril de 2026</dd>
+<dt>Nivel y rol</dt><dd>Intermedio · Ingeniero de IA, desarrollador</dd>
+<dt>Lenguaje asumido</dt><dd>Python — «deberías tener experiencia desarrollando aplicaciones con Python»</dd>
+<dt>Modalidad</dt><dd>Supervisado, mediante Pearson VUE</dd>
+<dt>Renovación</dt><dd>Evaluación en línea gratuita, anual</dd>
+<dt>Reemplaza a</dt><dd>AI-102, retirado el 30 de junio de 2026</dd>
+</dl>
+</div>
+</header>
+<!-- ========================== weight bar ============================== -->
+<div class="weights">
+<div class="cap">
+<b>Ponderación, dibujada a escala</b>
+<span>las cinco áreas de aptitudes según su ponderación publicada — las áreas 1 y 2 suman entre 55–65%</span>
+</div>
+<div class="bar">
+<div class="seg" style="--tone: var(--c1); flex: 27.5"><span class="t">1 · Planificar y administrar</span><span class="p">25–30%</span></div>
+<div class="seg" style="--tone: var(--c2); flex: 32.5"><span class="t">2 · IA generativa y agentes</span><span class="p">30–35%</span></div>
+<div class="seg" style="--tone: var(--c3); flex: 12.5"><span class="t">3 · Visión artificial</span><span class="p">10–15%</span></div>
+<div class="seg" style="--tone: var(--c4); flex: 12.5"><span class="t">4 · Análisis de texto</span><span class="p">10–15%</span></div>
+<div class="seg" style="--tone: var(--c5); flex: 12.5"><span class="t">5 · Extracción de información</span><span class="p">10–15%</span></div>
+</div>
+</div>
+
+<div class="expanded-note" style="margin-top:0">
+  <span class="kicker">Cheat sheet completo</span>
+  La hoja original sigue primero como repaso visual. Debajo añadí la <b>referencia profunda</b> de la guía para resolver bancos de preguntas.
+  Usa <b>Ctrl+F</b> o salta directamente al dominio que quieras consultar.
+  <div class="quickmap">
+    <a href="#d1-deep">D1 · despliegues, RBAC, red</a>
+    <a href="#d2-deep">D2 · modelos, agentes, tools</a>
+    <a href="#d3-deep">D3 · visión y multimodal</a>
+    <a href="#d4-deep">D4 · Language, Translator, Speech</a>
+    <a href="#d5-deep">D5 · Search, RAG, documentos</a>
+    <a href="#decision-engine">⚡ Decisiones rápidas</a>
+    <a href="#syntax-traps">⌨ Trampas de sintaxis</a>
+    <a href="#symptom-index">🩺 Índice de síntomas</a>
+  </div>
+</div>
+
+<!-- ======================== five skill areas ========================== -->
+<div class="strip">
+<svg class="ic ic-l"><use href="#i-checklist"></use></svg>
+<h2>Las cinco áreas de aptitudes</h2>
+<span class="hint">ponderaciones exactamente como se publicaron; cada subaptitud condensada en una línea</span>
+</div>
+<div class="grid g3">
+<section class="card" style="--tone: var(--c1)">
+<div class="hd"><span class="n">1</span><h3>Planificar y administrar una solución de IA de Azure</h3><span class="pct">25–30%</span></div>
+<div class="bd">
+<h4><svg class="ic ic-s"><use href="#i-target"></use></svg> Elegir servicios</h4>
+<ul>
+<li>Relaciona la tarea con un LLM, un modelo de lenguaje pequeño (SLM), un modelo multimodal o una herramienta de Foundry</li>
+<li>Elige servicios para generación, fundamentación, búsqueda vectorial y flujos de trabajo de agentes</li>
+<li>Elige cómo recuperar e indexar; selecciona integraciones de memoria, herramientas y conocimiento</li>
+</ul>
+<h4><svg class="ic ic-s"><use href="#i-settings"></use></svg> Configurar en Foundry</h4>
+<ul>
+<li>Diseña la infraestructura y elige opciones de implementación</li>
+<li>Configura implementaciones de modelos y agentes</li>
+<li>Integra proyectos en canalizaciones de CI/CD</li>
+</ul>
+<h4><svg class="ic ic-s"><use href="#i-gauge"></use></svg> Administrar y proteger</h4>
+<ul>
+<li>Cuotas, escalado, límites de frecuencia y coste</li>
+<li>Rendimiento, deriva, eventos de seguridad y calidad de la fundamentación</li>
+<li>Calidad de ingesta, estado del índice y relevancia</li>
+<li>Identidad administrada, redes privadas, credenciales sin claves y directivas de roles</li>
+</ul>
+<h4><svg class="ic ic-s"><use href="#i-shield"></use></svg> IA responsable</h4>
+<ul>
+<li>Filtros de seguridad, barreras de protección, detección de riesgos y moderación</li>
+<li>Evaluadores, evaluaciones de seguridad y herramientas de explicación</li>
+<li>Registro de trazas, procedencia y flujos de aprobación</li>
+<li>Modos de supervisión, restricciones y controles de acceso a herramientas</li>
+</ul>
+</div>
+</section>
+<section class="card" style="--tone: var(--c2)">
+<div class="hd"><span class="n">2</span><h3>Implementar soluciones de IA generativa y basadas en agentes</h3><span class="pct">30–35%</span></div>
+<div class="bd">
+<h4><svg class="ic ic-s"><use href="#i-sparkle"></use></svg> Aplicaciones generativas</h4>
+<ul>
+<li>Implementa y utiliza modelos grandes, pequeños, de código y multimodales</li>
+<li>Incorpora generación aumentada por recuperación (RAG) en una aplicación</li>
+<li>Diseña flujos aumentados con herramientas y canalizaciones de razonamiento de varios pasos</li>
+<li>Evalúa alucinaciones, fundamentación, relevancia y seguridad</li>
+<li>Integra mediante SDKs y conectores de Foundry; conecta una aplicación a un proyecto</li>
+</ul>
+<h4><svg class="ic ic-s"><use href="#i-bot"></use></svg> Agentes</h4>
+<ul>
+<li>Define roles, objetivos, seguimiento de conversaciones y esquemas de herramientas</li>
+<li>Combina recuperación, llamadas a funciones y memoria de conversación</li>
+<li>Conecta APIs, almacenes de conocimiento, búsqueda y Content Understanding</li>
+<li>Orquesta varios agentes en conjunto</li>
+<li>Ejecuta flujos con poca o ninguna supervisión, sujetos a controles de aprobación</li>
+<li>Supervisa agentes, evalúa su comportamiento y analiza los fallos</li>
+</ul>
+<h4><svg class="ic ic-s"><use href="#i-gauge"></use></svg> Optimizar y operar</h4>
+<ul>
+<li>Ajusta mediante ingeniería de prompts y parámetros del modelo</li>
+<li>Reflexión, evaluación de cadena de pensamiento y bucles de autocrítica</li>
+<li>Trazabilidad, analítica de tokens, señales de seguridad y desglose de latencia</li>
+<li>Orquesta varios modelos, flujos o un LLM con un motor de reglas</li>
+</ul>
+</div>
+</section>
+<section class="card" style="--tone: var(--c3)">
+<div class="hd"><span class="n">3</span><h3>Implementar soluciones de visión artificial</h3><span class="pct">10–15%</span></div>
+<div class="bd">
+<h4><svg class="ic ic-s"><use href="#i-image"></use></svg> Generar y editar</h4>
+<ul>
+<li>Genera imágenes y vídeo a partir de prompts de texto y contenido multimedia de referencia</li>
+<li>Inpainting, ediciones basadas en máscaras y cambios dirigidos por prompts</li>
+<li>Edita vídeo generado; los controles de generación de imágenes son tamaño, calidad y cantidad (n); no existe una semilla</li>
+</ul>
+<h4><svg class="ic ic-s"><use href="#i-eye"></use></svg> Comprensión multimodal</h4>
+<ul>
+<li>Interpreta contexto visual; descripciones breves o detalladas, de una imagen o varias</li>
+<li>Responde preguntas usando únicamente lo que realmente muestra la imagen</li>
+<li>Texto alternativo y descripciones más extensas que cumplan las pautas de accesibilidad</li>
+<li>Content Understanding para características visuales; análisis de vídeo por segmento</li>
+<li>Canalizaciones de tarea única y modo profesional; localiza objetos y regiones</li>
+</ul>
+<h4><svg class="ic ic-s"><use href="#i-shield"></use></svg> IA responsable</h4>
+<ul>
+<li>Filtra imágenes inseguras o no permitidas</li>
+<li>Detecta instrucciones ocultas como texto dentro de una imagen</li>
+<li>Aplica marcas de agua, símbolos prohibidos y reglas de marca</li>
+</ul>
+</div>
+</section>
+</div>
+<div class="grid g2-even">
+<section class="card" style="--tone: var(--c4)">
+<div class="hd"><span class="n">4</span><h3>Implementar soluciones de análisis de texto</h3><span class="pct">10–15%</span></div>
+<div class="bd">
+<h4><svg class="ic ic-s"><use href="#i-text"></use></svg> Análisis de texto con modelos de lenguaje</h4>
+<ul>
+<li>Extrae entidades, temas, resúmenes y JSON estructurado</li>
+<li>Detecta sentimiento, tono, problemas de seguridad y contenido sensible</li>
+<li>Traduce con Azure Translator o un modelo de lenguaje</li>
+<li>Adapta la salida a un dominio específico — resúmenes de cumplimiento, notas clínicas, cláusulas contractuales</li>
+</ul>
+<h4><svg class="ic ic-s"><use href="#i-mic"></use></svg> Voz</h4>
+<ul>
+<li>Voz a texto y texto a voz dentro de una conversación con un agente</li>
+<li>La voz como modalidad de agente, incluidos los modelos de voz personalizados</li>
+<li>Razona directamente a partir del audio en lugar de una transcripción</li>
+<li>Traduce voz con modelos de lenguaje y herramientas de Foundry</li>
+</ul>
+<div class="tip"><svg class="ic"><use href="#i-lightbulb"></use></svg><span><em>¿Precompilado o modelo?</em> Una capacidad precompilada de Azure Language ofrece un conjunto de etiquetas fijo y versionado, con un precio predecible por registro de texto. Un modelo de lenguaje admite categorías y formatos de salida que los modelos precompilados no pueden manejar.</span></div>
+</div>
+</section>
+<section class="card" style="--tone: var(--c5)">
+<div class="hd"><span class="n">5</span><h3>Implementar soluciones de extracción de información</h3><span class="pct">10–15%</span></div>
+<div class="bd">
+<h4><svg class="ic ic-s"><use href="#i-search"></use></svg> Recuperación y fundamentación</h4>
+<ul>
+<li>Ingiere e indexa documentos, imágenes, audio y vídeo</li>
+<li>Configura búsqueda semántica, híbrida y vectorial para la fundamentación</li>
+<li>Enriquece con aptitudes personalizadas o integradas para texto, imágenes y diseño</li>
+<li>Configura la ingesta de RAG, incluido OCR sobre documentos</li>
+<li>Conecta canalizaciones de recuperación con flujos de trabajo y herramientas de agentes</li>
+</ul>
+<h4><svg class="ic ic-s"><use href="#i-scan"></use></svg> Extraer de documentos</h4>
+<ul>
+<li>Canalizaciones que combinan OCR, análisis del diseño y extracción de campos; en v4.0 el modelo de <b>documento general</b> desapareció (el diseño devuelve pares clave-valor si se solicitan) y la <b>tarjeta de visita</b> está obsoleta; ambos siguen apareciendo en bancos de preguntas antiguos</li>
+<li>Content Understanding convierte documentos, imágenes y audio mezclados en una salida estructurada que un agente puede citar</li>
+<li>Analizadores que devuelven resultados estructurados o en Markdown</li>
+</ul>
+<div class="tip"><svg class="ic"><use href="#i-lightbulb"></use></svg><span><em>Primero el esquema.</em> Decide los nombres y tipos de campos, y cuáles son obligatorios, antes de construir. El esquema es el contrato con cualquier consumidor de la salida.</span></div>
+<div class="tip"><svg class="ic"><use href="#i-layers"></use></svg><span><em>Estándar o profesional.</em> <b>Standard</b> lee un archivo y extrae sus campos. <b>Pro</b> razona sobre varias entradas a la vez y puede compararlas con datos de referencia: sirve para juzgar, no para leer.</span></div>
+</div>
+</section>
+</div>
+<!-- ========================== the diagrams ============================ -->
+<div class="strip">
+<svg class="ic ic-l"><use href="#i-route"></use></svg>
+<h2>Tres diagramas para dibujar de memoria</h2>
+<span class="hint">redibújalos y las preguntas sobre jerarquía de Foundry, fundamentación y ajuste fino dejarán de ser adivinanzas</span>
+</div>
+<div class="grid g3">
+<section class="card" style="--tone: var(--c1)">
+<div class="hd"><svg class="ic ic-l"><use href="#i-layers"></use></svg><h3>Cómo se organiza Foundry</h3></div>
+<div class="bd">
+<figure>
+<svg aria-label="Un recurso de Foundry contiene uno o más proyectos; cada proyecto contiene modelos, agentes, herramientas y conocimiento." class="diagram" role="img" viewbox="0 0 560 258">
+<rect fill="#EEF4FA" height="146" rx="11" stroke="#1B5FA8" stroke-width="2.5" width="556" x="2" y="2"></rect>
+<text fill="#1B5FA8" font-family="Inter" font-size="17" font-weight="800" letter-spacing=".08em" x="20" y="30">RECURSO DE FOUNDRY</text>
+<text fill="#4A6072" font-family="Inter" font-size="15.5" x="20" y="52">proporciona cómputo, almacenamiento y herramientas de IA</text>
+<rect fill="#fff" height="66" rx="8" stroke="#1B5FA8" stroke-width="2.5" width="255" x="20" y="66"></rect>
+<text fill="#0B1622" font-family="Inter" font-size="18" font-weight="700" x="34" y="92">Proyecto</text>
+<text fill="#4A6072" font-family="Inter" font-size="15" x="34" y="114">marcado como predeterminado</text>
+<rect fill="#fff" height="66" rx="8" stroke="#9DBBD6" stroke-dasharray="7 5" stroke-width="2.5" width="251" x="287" y="66"></rect>
+<text fill="#33475C" font-family="Inter" font-size="18" font-weight="700" x="301" y="92">Proyecto</text>
+<text fill="#4A6072" font-family="Inter" font-size="15" x="301" y="114">una solución por proyecto</text>
+<!-- The spine drops from the Project box, then branches to the
+                 centre of each asset box below: 68, 210, 352 and 493. -->
+<path d="M147 148v22" fill="none" stroke="#9DBBD6" stroke-width="2.5"></path>
+<path d="M68 170h425" fill="none" stroke="#9DBBD6" stroke-width="2.5"></path>
+<path d="M68 170v20M210 170v20M352 170v20M493 170v20" fill="none" stroke="#9DBBD6" stroke-width="2.5"></path>
+<g fill="#0B1622" font-family="Inter" font-size="15" font-weight="700">
+<rect fill="#F5F8FB" height="62" rx="8" stroke="#DCE4EC" stroke-width="2" width="132" x="2" y="190"></rect>
+<text x="13" y="212">Modelos</text>
+<text fill="#4A6072" font-size="12.5" font-weight="400" x="13" y="234">del catálogo</text>
+<rect fill="#F5F8FB" height="62" rx="8" stroke="#DCE4EC" stroke-width="2" width="132" x="144" y="190"></rect>
+<text x="155" y="212">Agentes</text>
+<text fill="#4A6072" font-size="11.5" font-weight="400" x="155" y="227">LLM + reglas</text>
+<text fill="#4A6072" font-size="11.5" font-weight="400" x="155" y="242">+ herramientas</text>
+<rect fill="#F5F8FB" height="62" rx="8" stroke="#DCE4EC" stroke-width="2" width="132" x="286" y="190"></rect>
+<text x="297" y="212">Herramientas</text>
+<text fill="#4A6072" font-size="12.5" font-weight="400" x="297" y="234">integradas y MCP</text>
+<rect fill="#F5F8FB" height="62" rx="8" stroke="#DCE4EC" stroke-width="2" width="130" x="428" y="190"></rect>
+<text x="439" y="212">Conocimiento</text>
+<text fill="#4A6072" font-size="12.5" font-weight="400" x="439" y="234">Foundry IQ</text>
+</g>
+</svg>
+<figcaption>Un recurso contiene uno o más proyectos. Cada proyecto pertenece exactamente a un recurso y todo lo que posee depende de él.</figcaption>
+</figure>
+<div class="tip"><svg class="ic"><use href="#i-warning"></use></svg><span><em>Terminología antigua y nueva.</em> Un proyecto sobre un recurso de Foundry es la arquitectura actual. Un proyecto <b>basado en un hub</b> es la arquitectura clásica anterior, y el examen suele contrastarlos.</span></div>
+</div>
+</section>
+<section class="card" style="--tone: var(--c3)">
+<div class="hd"><svg class="ic ic-l"><use href="#i-search"></use></svg><h3>Cómo funciona RAG</h3></div>
+<div class="bd">
+<figure>
+<!-- Two columns on a 560 grid: 2–252 on the left, 286–556 on the
+               right, with rows at y=14, 100 and 186. Every connector runs in
+               the gutter between them, so no arrow ever crosses a box. -->
+<svg aria-label="La pregunta se convierte en un vector, el vector consulta un índice de Azure AI Search, las coincidencias se añaden al prompt y el modelo genera una respuesta fundamentada." class="diagram" role="img" viewbox="0 0 560 250">
+<g font-family="Inter">
+<!-- row 1: question in, vector out, index queried -->
+<rect fill="#fff" height="54" rx="9" stroke="#DCE4EC" stroke-width="2.5" width="104" x="2" y="14"></rect>
+<text fill="#0B1622" font-size="16" font-weight="700" text-anchor="middle" x="54" y="39">Pregunta</text>
+<text fill="#4A6072" font-size="13.5" text-anchor="middle" x="54" y="57">del usuario</text>
+<path d="M110 41h22" stroke="#0E7C63" stroke-width="2.5"></path>
+<path d="m132 36 9 5-9 5z" fill="#0E7C63"></path>
+<rect fill="#EAF7F3" height="54" rx="9" stroke="#0E7C63" stroke-width="2.5" width="111" x="141" y="14"></rect>
+<text fill="#0E7C63" font-size="16" font-weight="700" text-anchor="middle" x="196" y="39">Embed</text>
+<text fill="#4A6072" font-size="13.5" text-anchor="middle" x="196" y="57">texto → vector</text>
+<path d="M256 41h21" stroke="#0E7C63" stroke-width="2.5"></path>
+<path d="m277 36 9 5-9 5z" fill="#0E7C63"></path>
+<rect fill="#EAF7F3" height="54" rx="9" stroke="#0E7C63" stroke-width="2.5" width="160" x="286" y="14"></rect>
+<text fill="#0E7C63" font-size="16" font-weight="700" text-anchor="middle" x="366" y="39">Recuperar</text>
+<text fill="#4A6072" font-size="11.5" text-anchor="middle" x="366" y="57">coincidencias más cercanas</text>
+<!-- retrieve queries the index -->
+<path d="M366 70v21" stroke="#0E7C63" stroke-width="2.5"></path>
+<path d="m361 91 5 9 5-9z" fill="#0E7C63"></path>
+<text fill="#4A6072" font-size="12.5" x="376" y="86">consulta</text>
+<!-- the store -->
+<rect fill="#F5F8FB" height="54" rx="9" stroke="#8FA6BA" stroke-width="2.5" width="270" x="286" y="100"></rect>
+<text fill="#33475C" font-size="15.5" font-weight="700" text-anchor="middle" x="421" y="125">Azure AI Search</text>
+<text fill="#4A6072" font-size="13.5" text-anchor="middle" x="421" y="143">tu contenido indexado</text>
+<!-- matches come back and go into the prompt -->
+<path d="M282 127h-19" stroke="#0E7C63" stroke-width="2.5"></path>
+<path d="m263 122-9 5 9 5z" fill="#0E7C63"></path>
+<rect fill="#EAF7F3" height="54" rx="9" stroke="#0E7C63" stroke-width="2.5" width="250" x="2" y="100"></rect>
+<text fill="#0E7C63" font-size="16" font-weight="700" text-anchor="middle" x="127" y="125">Aumentar</text>
+<text fill="#4A6072" font-size="13.5" text-anchor="middle" x="127" y="143">agregar las coincidencias al prompt</text>
+<path d="M127 156v21" stroke="#0E7C63" stroke-width="2.5"></path>
+<path d="m122 177 5 9 5-9z" fill="#0E7C63"></path>
+<rect fill="#0E7C63" height="56" rx="9" width="250" x="2" y="186"></rect>
+<text fill="#fff" font-size="16" font-weight="700" text-anchor="middle" x="127" y="211">Generar</text>
+<text fill="#FFFFFF" font-size="13.5" text-anchor="middle" x="127" y="230">una respuesta fundamentada</text>
+<!-- how the index can be searched -->
+<rect fill="#fff" height="66" rx="9" stroke="#DCE4EC" stroke-width="2" width="270" x="286" y="180"></rect>
+<text fill="#4A6072" font-size="11.5" font-weight="800" letter-spacing="1.4" text-anchor="middle" x="421" y="202">MODOS DE BÚSQUEDA</text>
+<text fill="#4A6072" font-size="14" text-anchor="middle" x="421" y="221">palabra clave · semántica · vectorial</text>
+<text fill="#0E7C63" font-size="13.5" font-weight="700" text-anchor="middle" x="421" y="237">híbrida — recomendada</text>
+</g>
+</svg>
+<figcaption>La <b>similitud coseno</b> mide el ángulo entre dos vectores. Un valor cercano a 1 indica proximidad semántica; así la recuperación encuentra el pasaje correcto aunque las palabras no coincidan.</figcaption>
+</figure>
+<div class="tip"><svg class="ic"><use href="#i-check"></use></svg><span><em>La búsqueda híbrida es el modo recomendado</em> para aplicaciones de IA generativa. Usa RAG cuando el modelo necesite conocimiento privado o cambiante, o cuando la respuesta dependa de eventos posteriores a su fecha de corte de entrenamiento.</span></div>
+</div>
+</section>
+<section class="card" style="--tone: var(--c4)">
+<div class="hd"><svg class="ic ic-l"><use href="#i-gauge"></use></svg><h3>Prompt, RAG o fine-tuning</h3></div>
+<div class="bd">
+<figure>
+<svg aria-label="Dos ejes: RAG añade contexto, el ajuste fino cambia el modelo y la ingeniería de prompts ayuda con ambos." class="diagram" role="img" viewbox="0 0 560 258">
+<g font-family="Inter">
+<path d="M62 224h472" stroke="#B6C6D3" stroke-width="2.5"></path>
+<path d="m528 219 9 5-9 5z" fill="#B6C6D3"></path>
+<path d="M62 224V18" stroke="#B6C6D3" stroke-width="2.5"></path>
+<path d="m57 24 5-9 5 9z" fill="#B6C6D3"></path>
+<text fill="#33475C" font-size="16" font-weight="700" text-anchor="middle" x="300" y="248">lo que necesita CONOCER  →  contexto</text>
+<text fill="#33475C" font-size="16" font-weight="700" text-anchor="middle" transform="rotate(-90)" x="-121" y="40">cómo debe ACTUAR</text>
+<rect fill="#F5F8FB" height="76" rx="10" stroke="#B6C6D3" stroke-width="2.5" width="196" x="80" y="132"></rect>
+<text fill="#33475C" font-size="18" font-weight="700" text-anchor="middle" x="178" y="164">Prompt engineering</text>
+<text fill="#4A6072" font-size="15" text-anchor="middle" x="178" y="188">empieza aquí, siempre</text>
+<rect fill="#EAF7F3" height="76" rx="10" stroke="#0E7C63" stroke-width="2.5" width="242" x="292" y="132"></rect>
+<text fill="#0E7C63" font-size="18" font-weight="700" text-anchor="middle" x="413" y="158">RAG</text>
+<text fill="#3E6B60" font-size="13.8" text-anchor="middle" x="413" y="180">conocimiento faltante o cambiante</text>
+<text fill="#4A6072" font-size="14" text-anchor="middle" x="413" y="198">un problema de CONTEXTO</text>
+<rect fill="#FBEFE7" height="86" rx="10" stroke="#BC4B10" stroke-width="2.5" width="196" x="80" y="30"></rect>
+<text fill="#AD4410" font-size="18" font-weight="700" text-anchor="middle" x="178" y="58">Fine-tuning</text>
+<text fill="#7A4A2C" font-size="15" text-anchor="middle" x="178" y="80">drift de estilo y formato</text>
+<text fill="#4A6072" font-size="14" text-anchor="middle" x="178" y="98">un problema de MODELO</text>
+<rect fill="#F7F2FA" height="86" rx="10" stroke="#6D3A9E" stroke-dasharray="7 5" stroke-width="2.5" width="242" x="292" y="30"></rect>
+<text fill="#6D3A9E" font-size="18" font-weight="700" text-anchor="middle" x="413" y="58">Ambos juntos</text>
+<text fill="#5A4468" font-size="15" text-anchor="middle" x="413" y="80">fine-tuning corrige la voz,</text>
+<text fill="#5A4468" font-size="15" text-anchor="middle" x="413" y="98">RAG aporta los hechos</text>
+</g>
+</svg>
+<figcaption>El coste y el esfuerzo aumentan de izquierda a derecha y de abajo arriba: la ingeniería de prompts es baja, RAG media y el ajuste fino alto.</figcaption>
+</figure>
+<div class="tip"><svg class="ic"><use href="#i-brain"></use></svg><span><em>Tres técnicas de ajuste fino.</em> <b>SFT</b> entrena con pares etiquetados de prompt y respuesta. <b>RFT</b> usa un evaluador para premiar mejores respuestas. <b>DPO</b> aprende de pares preferidos frente a rechazados. Los datos de entrenamiento son JSONL, una conversación por línea.</span></div>
+</div>
+</section>
+</div>
+<!-- ======================== reference tables ========================== -->
+<div class="strip">
+<svg class="ic ic-l"><use href="#i-cube"></use></svg>
+<h2>Servicios y sintaxis</h2>
+<span class="hint">tipos de implementación, formas de endpoints, las cuatro herramientas integradas y patrones de prompts</span>
+</div>
+<div class="grid g4">
+<section class="card" style="--tone: var(--c2)">
+<div class="hd"><svg class="ic ic-l"><use href="#i-cloud"></use></svg><h3>Tipos de implementación</h3></div>
+<div class="bd">
+<table>
+<thead><tr><th style="width:41%">Tipo</th><th>Ámbito, facturación y uso</th></tr></thead>
+<tbody>
+<tr><td><strong>Global Standard</strong></td><td>Cualquier región. Pago por token, cuota más alta. <span class="win">La opción predeterminada</span></td></tr>
+<tr><td><strong>Global Provisioned</strong></td><td>Cualquier región. PTU reservadas, rendimiento predecible</td></tr>
+<tr><td><strong>Global Batch</strong></td><td>Cualquier región. Trabajos asíncronos, plazo objetivo de 24 horas sin SLA, 50% más barato</td></tr>
+<tr><td><strong>Data Zone</strong><br/>Std / Prov / Batch</td><td>Una zona de datos. Los mismos tres tipos dentro de una zona de <b>EE. UU., UE o APAC</b></td></tr>
+<tr><td><strong>Standard</strong><br/>Regional Provisioned</td><td>Una sola región. Reglas de residencia regional o bajo volumen</td></tr>
+<tr><td><strong>Developer</strong></td><td>Cualquier región, sin garantía de residencia ni SLA. Solo evaluación de modelos ajustados, con una <b>vida útil fija de 24 horas</b></td></tr>
+</tbody>
+</table>
+<div class="tip"><svg class="ic"><use href="#i-check"></use></svg><span><em>Respuesta predeterminada.</em> Global Standard, salvo que el escenario mencione una regla de residencia de datos, un rendimiento garantizado, un trabajo por lotes asíncrono grande o la evaluación de un modelo ajustado.</span></div>
+<div class="tip"><svg class="ic"><use href="#i-gauge"></use></svg><span><em>Cuota y limitación.</em> La cuota es <b>TPM</b> (tokens por minuto) y <b>RPM</b> (solicitudes por minuto), definida por modelo, región y suscripción. Superar el límite devuelve <b>429</b>: reintenta con espera progresiva, aumenta la cuota o usa rendimiento aprovisionado para garantizar capacidad.</span></div>
+</div>
+</section>
+<section class="card" style="--tone: var(--c1)">
+<div class="hd"><svg class="ic ic-l"><use href="#i-plug"></use></svg><h3>Endpoints, SDKs y APIs de chat</h3></div>
+<div class="bd">
+<table>
+<thead><tr><th style="width:27%">Decisión</th><th>Opción para producción</th></tr></thead>
+<tbody>
+<tr><td><strong>Endpoint</strong></td><td>Cada proyecto expone un endpoint de proyecto y un endpoint de Azure OpenAI</td></tr>
+<tr><td><strong>SDK</strong></td><td><span class="win">Foundry SDK</span> para agentes, evaluaciones, trazabilidad y conexiones. <span class="win">OpenAI SDK</span> para compatibilidad y portabilidad, solo inferencia</td></tr>
+<tr><td><strong>Autenticación</strong></td><td>Microsoft Entra ID en producción. Las claves van en Key Vault, nunca en el código</td></tr>
+<tr><td><strong>Chat API</strong></td><td><span class="win">Responses</span> para desarrollos nuevos. ChatCompletions cuando deba ejecutarse en muchas plataformas</td></tr>
+</tbody>
+</table>
+<dl class="paths">
+<dt>Proyecto endpoint</dt>
+<dd><code>{resource}.services.ai.azure.com<wbr/>/api/projects/{project}</code></dd>
+<dt>Azure OpenAI endpoint</dt>
+<dd><code>{resource}.openai.azure.com<wbr/>/openai/v1</code></dd>
+</dl>
+<div class="tip"><svg class="ic"><use href="#i-lightbulb"></use></svg><span><em>Con estado o sin estado.</em> Responses recuerda la conversación: encadena turnos con <code>previous_response_id</code> y lee <code>response.output_text</code>. ChatCompletions la olvida: reenvía la lista completa en cada turno y lee <code>choices[0].message.content</code>.</span></div>
+</div>
+</section>
+<section class="card" style="--tone: var(--c3)">
+<div class="hd"><svg class="ic ic-l"><use href="#i-function"></use></svg><h3>Cuatro herramientas que debes conocer</h3></div>
+<div class="bd">
+<table>
+<thead><tr><th style="width:46%">Herramienta</th><th>Qué aporta</th></tr></thead>
+<tbody>
+<tr><td><code>code_interpreter</code></td><td>Python aislado. Sin acceso a la red</td></tr>
+<tr><td><code>web_search</code></td><td>Datos públicos actuales de la web, recuperados mientras responde</td></tr>
+<tr><td><code>file_search</code></td><td>Tus archivos cargados, mediante un vector store</td></tr>
+<tr><td><code>function</code></td><td>Tu propio código, cuando el modelo lo solicita</td></tr>
+</tbody>
+</table>
+<div class="tip"><svg class="ic"><use href="#i-warning"></use></svg><span><em>Quién ejecuta qué.</em> El modelo decide cuándo usar una herramienta. Con <code>function</code> solo <i>pregunta</i>: tu aplicación ejecuta el código y devuelve un <code>function_call_output</code>.</span></div>
+<div class="tip"><svg class="ic"><use href="#i-database"></use></svg><span><em>Uno o varios almacenes.</em> <code>file_search</code> fundamenta un conjunto de documentos. Un agente empresarial que abarca muchos almacenes usa Foundry IQ. Estas son las cuatro herramientas del módulo; Responses API admite más.</span></div>
+<div class="tip"><svg class="ic"><use href="#i-chat"></use></svg><span><em>Memoria y conocimiento.</em> Una <b>conversación</b> conserva el historial en el servidor, de modo que los turnos posteriores lo leen sin reenviarlo. El <b>conocimiento</b> fundamenta la respuesta: un almacén vectorial para un conjunto de documentos o Foundry IQ para muchos.</span></div>
+</div>
+</section>
+<section class="card" style="--tone: var(--c4)">
+<div class="hd"><svg class="ic ic-l"><use href="#i-chat"></use></svg><h3>Ingeniería de prompts</h3></div>
+<div class="bd">
+<dl class="kv">
+<dt>Persona</dt><dd>Asigna un rol al modelo y la respuesta se adapta a la audiencia</dd>
+<dt>Plantilla de formato</dt><dd>Fija la estructura de salida para que sea fácil de procesar</dd>
+<dt>Cadena de pensamiento</dt><dd>Solicita el razonamiento. Solo para modelos que no son de razonamiento</dd>
+<dt>Few-shot</dt><dd>Cero, uno o varios ejemplos resueltos dentro del prompt</dd>
+<dt>Delimitadores</dt><dd>Separa la instrucción del contenido con <code>---</code>, Markdown o etiquetas XML</dd>
+</dl>
+<div class="tip"><svg class="ic"><use href="#i-settings"></use></svg><span><em>Temperature o top_p.</em> Temperature y top_p controlan la aleatoriedad: usa uno, no ambos. Un valor bajo sirve para trabajo factual y uno alto para tareas creativas.</span></div>
+<div class="tip"><svg class="ic"><use href="#i-clock"></use></svg><span><em>Sesgo de recencia.</em> Las palabras cercanas al final de un prompt pesan más; repite allí la instrucción clave cuando se ignore repetidamente.</span></div>
+</div>
+</section>
+</div>
+<!-- ================= evaluation and responsible AI ==================== -->
+<div class="strip">
+<svg class="ic ic-l"><use href="#i-shield"></use></svg>
+<h2>Evaluación e IA responsable</h2>
+<span class="hint">métricas, principios y capas con nombre — estos puntos son de memorización</span>
+</div>
+<div class="grid g3">
+<section class="card" style="--tone: var(--c1)">
+<div class="hd"><svg class="ic ic-l"><use href="#i-chart"></use></svg><h3>Métricas de evaluación</h3></div>
+<div class="bd">
+<table>
+<thead><tr><th style="width:30%">Familia</th><th>Métricas y cuándo aplican</th></tr></thead>
+<tbody>
+<tr><td><strong>Calidad de generación</strong><br/><span style="color:var(--dim);font-size:17px">asistida por IA</span></td><td>Fundamentación (Pro da un veredicto de sí o no), relevancia, coherencia y fluidez. Necesita un modelo GPT como evaluador</td></tr>
+<tr><td><strong>Riesgo y seguridad</strong></td><td>Autolesión, odio e injusticia, violencia, contenido sexual, material protegido y ataques indirectos. Se informa como <b>tasa de defectos</b> en o por encima de un umbral de gravedad, normalmente Medio</td></tr>
+<tr><td><strong>Métricas NLP</strong><br/><span style="color:var(--dim);font-size:17px">matemática pura</span></td><td>F1, BLEU, METEOR, ROUGE y GLEU. No necesitan un modelo evaluador; normalmente necesitan una verdad de referencia</td></tr>
+<tr><td><strong>Comportamiento del agente</strong><br/><span style="color:var(--dim);font-size:17px">aprobado / fallido</span></td><td><b>Resolución de intención</b>: entendió la petición. <b>Adherencia a la tarea</b>: siguió sus instrucciones. <b>Precisión de llamadas a herramientas</b> y <b>uso de la salida de herramientas</b>: herramienta y argumentos correctos, y uso del resultado</td></tr>
+</tbody>
+</table>
+<div class="tip"><svg class="ic"><use href="#i-beaker"></use></svg><span><em>Rara vez escribes un evaluador.</em> La biblioteca integrada cubre calidad, RAG, seguridad y agentes. Escribe uno personalizado solo para una regla de dominio que ninguno cubra.</span></div>
+<div class="tip"><svg class="ic"><use href="#i-lightbulb"></use></svg><span><em>Elige según el formato de salida.</em> La escritura abierta sin una única respuesta correcta usa métricas asistidas por IA. Si existe una respuesta de referencia, usa métricas NLP; ROUGE se apoya en recuperación y por eso sirve para resumir.</span></div>
+<div class="tip"><svg class="ic"><use href="#i-scales"></use></svg><span><em>¿Más alto o más bajo?</em> Índice de calidad, F1 y GTPS: cuanto más alto, mejor. ASR, coste, latencia y TTFT: cuanto más bajo, mejor. Un WMDP alto solo significa que el modelo conoce más información potencialmente peligrosa.</span></div>
+</div>
+</section>
+<section class="card" style="--tone: var(--c3)">
+<div class="hd"><svg class="ic ic-l"><use href="#i-people"></use></svg><h3>Principios, etapas y capas</h3></div>
+<div class="bd">
+<div class="pills" style="margin-bottom:13px">
+<span class="pill on">Equidad</span>
+<span class="pill on">Confiabilidad y seguridad</span>
+<span class="pill on">Privacidad y seguridad</span>
+<span class="pill on">Inclusión</span>
+<span class="pill on">Transparencia</span>
+<span class="pill on">Responsabilidad</span>
+</div>
+<figure>
+<!-- Boxes sized to their own captions rather than to a uniform
+               grid: "what could go wrong" is the longest and was overflowing a
+               128px box on both sides. Widths now run 132 / 126 / 112 / 106
+               with 8px gutters, and the captions sit at 12.5px. -->
+<svg aria-label="Las cuatro etapas: identificar qué podría salir mal, medir con qué frecuencia ocurre, mitigar en cuatro capas y administrar la solución en operación." class="diagram" role="img" viewbox="0 0 560 94">
+<g font-family="Inter">
+<rect fill="#0E7C63" height="54" rx="9" width="138" x="2" y="8"></rect>
+<text fill="#fff" font-size="17" font-weight="700" text-anchor="middle" x="71" y="32">Mapear</text>
+<text fill="#FFFFFF" font-size="12.5" text-anchor="middle" x="71" y="50">qué podría salir mal</text>
+<path d="M144 35h8" stroke="#0E7C63" stroke-width="2.5"></path><path d="m150 30 8 5-8 5z" fill="#0E7C63"></path>
+<rect fill="#0E7C63" height="54" rx="9" width="132" x="160" y="8"></rect>
+<text fill="#fff" font-size="17" font-weight="700" text-anchor="middle" x="226" y="32">Medir</text>
+<text fill="#FFFFFF" font-size="12.5" text-anchor="middle" x="226" y="50">con qué frecuencia</text>
+<path d="M296 35h8" stroke="#0E7C63" stroke-width="2.5"></path><path d="m304 30 8 5-8 5z" fill="#0E7C63"></path>
+<rect fill="#0E7C63" height="54" rx="9" width="118" x="312" y="8"></rect>
+<text fill="#fff" font-size="17" font-weight="700" text-anchor="middle" x="371" y="32">Mitigar</text>
+<text fill="#FFFFFF" font-size="12.5" text-anchor="middle" x="371" y="50">cuatro capas</text>
+<path d="M434 35h8" stroke="#0E7C63" stroke-width="2.5"></path><path d="m442 30 8 5-8 5z" fill="#0E7C63"></path>
+<rect fill="#0E7C63" height="54" rx="9" width="108" x="450" y="8"></rect>
+<text fill="#fff" font-size="15.5" font-weight="700" text-anchor="middle" x="504" y="32">Administrar</text>
+<text fill="#FFFFFF" font-size="12.5" text-anchor="middle" x="504" y="50">operarlo</text>
+<text fill="#4A6072" font-size="14" x="2" y="86">Mapear: identificar → priorizar → probar y verificar → documentar y compartir</text>
+</g>
+</svg>
+</figure>
+<div class="tip" style="margin-top:13px"><svg class="ic"><use href="#i-beaker"></use></svg><span><em>Red teaming</em> es la verificación: los evaluadores intentan deliberadamente que el sistema produzca resultados dañinos antes del lanzamiento. <em>Medir</em> significa establecer una línea base: ejecutar prompts propensos a activar cada daño y puntuarlos con criterios estrictos para saber si una corrección ayudó.</span></div>
+<h4 style="margin-top:16px"><svg class="ic ic-s"><use href="#i-layers"></use></svg> Mitigar: cuatro capas, del modelo hacia afuera</h4>
+<table>
+<thead><tr><th style="width:36%">Capa</th><th>Qué cambias</th></tr></thead>
+<tbody>
+<tr><td><strong>1 · Modelo</strong></td><td>Elige un modelo adecuado para la tarea o ajústalo con tus propios datos</td></tr>
+<tr><td><strong>2 · Sistema de seguridad</strong></td><td>Filtros de contenido y escudos de prompts</td></tr>
+<tr><td><strong>3 · Mensaje del sistema y fundamentación</strong></td><td>Instrucciones de comportamiento, ingeniería de prompts y RAG con fuentes confiables</td></tr>
+<tr><td><strong>4 · Experiencia de usuario</strong></td><td>Limita la interfaz, valida las entradas y salidas, y sé honesto sobre las limitaciones</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="card" style="--tone: var(--c5)">
+<div class="hd"><svg class="ic ic-l"><use href="#i-lock"></use></svg><h3>Filtros de contenido y shields</h3></div>
+<div class="bd">
+<h4 style="margin-top:15px"><svg class="ic ic-s"><use href="#i-flag"></use></svg> Filtro de contenido: 4 categorías de daño × 4 niveles de gravedad</h4>
+<div class="matrix">
+<div></div>
+<div class="h">Seguro</div><div class="h">Bajo</div><div class="h">Medio</div><div class="h">Alto</div>
+<div class="rh">Odio y equidad</div>
+<div class="c s0"></div><div class="c s1"></div><div class="c s2"></div><div class="c s3"></div>
+<div class="rh">Sexual</div>
+<div class="c s0"></div><div class="c s1"></div><div class="c s2"></div><div class="c s3"></div>
+<div class="rh">Violencia</div>
+<div class="c s0"></div><div class="c s1"></div><div class="c s2"></div><div class="c s3"></div>
+<div class="rh">Autolesión</div>
+<div class="c s0"></div><div class="c s1"></div><div class="c s2"></div><div class="c s3"></div>
+</div>
+<div class="tip"><svg class="ic"><use href="#i-info"></use></svg><span><em>Seguro nunca se bloquea.</em> Se anota y no es configurable. Defines un umbral por categoría — <b>desactivado, bajo, medio o alto</b> — por separado para prompts y respuestas, y se marca esa gravedad <i>y las superiores</i>.</span></div>
+<div class="tip"><svg class="ic"><use href="#i-bot"></use></svg><span><em>La adherencia a la tarea</em> es una quinta categoría de protección y se refiere a agentes, no a daños: detecta cuando un agente se desvía de sus instrucciones, como una llamada de herramienta desalineada o una respuesta que no coincide con la petición.</span></div>
+<div class="tip"><svg class="ic"><use href="#i-shield"></use></svg><span><em>Los escudos de prompts</em> acompañan a los filtros y detectan abusos sistemáticos, como intentar convencer al sistema de que ignore su propio prompt del sistema.</span></div>
+</div>
+</section>
+</div>
+<!-- ========================== scenario cues =========================== -->
+<div class="strip">
+<svg class="ic ic-l"><use href="#i-target"></use></svg>
+<h2>Pistas de escenario</h2>
+<span class="hint">la redacción de la pregunta suele contener prácticamente toda la respuesta</span>
+</div>
+<div class="grid g4">
+<section class="card" style="--tone: var(--c2)">
+<div class="hd"><svg class="ic ic-l"><use href="#i-brain"></use></svg><h3>Elegir un modelo o servicio</h3></div>
+<div class="bd">
+<table>
+<thead><tr><th style="width:52%">La pregunta dice</th><th>Responde con</th></tr></thead>
+<tbody>
+<tr><td>Dispositivo edge, bajo costo, baja latencia</td><td><span class="win">Small language model (SLM)</span></td></tr>
+<tr><td>Exactitud matemática o de código</td><td><span class="win">Reasoning model</span></td></tr>
+<tr><td>Buscar sobre tus propios datos</td><td><span class="win">Embedding model + RAG</span></td></tr>
+<tr><td>Describir una foto cargada</td><td><span class="win">Modelo multimodal</span></td></tr>
+<tr><td>Jerga industrial especializada</td><td><span class="win">Modelo específico del dominio</span></td></tr>
+<tr><td>Documentos estructurados o con plantilla, precisión y baja latencia</td><td><span class="win">Document Intelligence</span></td></tr>
+<tr><td>Documentos no estructurados o con diseños variables, campos inferidos y sin datos etiquetados</td><td><span class="win">Content Understanding</span></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="card" style="--tone: var(--c4)">
+<div class="hd"><svg class="ic ic-l"><use href="#i-speaker"></use></svg><h3>Texto, voz y visión</h3></div>
+<div class="bd">
+<table>
+<thead><tr><th style="width:52%">La pregunta dice</th><th>Responde con</th></tr></thead>
+<tbody>
+<tr><td>Conjunto fijo de etiquetas y datos etiquetados disponibles</td><td><span class="win">Modelo personalizado de Azure Language</span></td></tr>
+<tr><td>Las etiquetas cambian a menudo y no hay datos de entrenamiento</td><td><span class="win">Prompting few-shot</span></td></tr>
+<tr><td>Ocultar datos personales</td><td><span class="win">Detección de PII</span></td></tr>
+<tr><td>Quién dijo qué en una grabación</td><td><span class="win">Speaker diarization</span></td></tr>
+<tr><td>Los nombres de productos se reconocen mal repetidamente</td><td><span class="win">Custom Speech</span></td></tr>
+<tr><td>La persona que llamó sonaba frustrada</td><td><span class="win">Razonar directamente desde el audio</span></td></tr>
+<tr><td>Reemplazar únicamente el letrero de la imagen</td><td><span class="win">Inpainting basado en máscara</span></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="card" style="--tone: var(--c5)">
+<div class="hd"><svg class="ic ic-l"><use href="#i-document"></use></svg><h3>Extracción desde documentos</h3></div>
+<div class="bd">
+<table>
+<thead><tr><th style="width:52%">La pregunta dice</th><th>Responde con</th></tr></thead>
+<tbody>
+<tr><td>Formulario empresarial conocido, campos fijos y sin entrenamiento</td><td><span class="win">Document Intelligence precompilado</span></td></tr>
+<tr><td>Tu propio formulario, diseño fijo</td><td><span class="win">Plantilla personalizada</span>: cinco muestras etiquetadas</td></tr>
+<tr><td>Tus propios documentos, diseños variables</td><td><span class="win">Modelo neuronal personalizado</span></td></tr>
+<tr><td>Varios tipos de documento y un endpoint</td><td><span class="win">Modelo compuesto</span></td></tr>
+<tr><td>Documentos, imágenes, audio y vídeo juntos</td><td><span class="win">Content Understanding</span></td></tr>
+<tr><td>El campo necesita criterio, no lectura</td><td><span class="win">Extracción generativa</span>, con un esquema JSON validado</td></tr>
+</tbody>
+</table>
+<div class="tip"><svg class="ic"><use href="#i-check"></use></svg><span><em>Umbrales de confianza.</em> La extracción devuelve una puntuación de confianza por campo. Define un umbral y envía a una persona todo lo que quede por debajo, en lugar de aceptarlo sin revisión.</span></div>
+</div>
+</section>
+<section class="card" style="--tone: var(--c1)">
+<div class="hd"><svg class="ic ic-l"><use href="#i-bot"></use></svg><h3>Agentes, evaluación y seguridad</h3></div>
+<div class="bd">
+<table>
+<thead><tr><th style="width:52%">La pregunta dice</th><th>Responde con</th></tr></thead>
+<tbody>
+<tr><td>Una persona debe aprobar antes de activar la herramienta</td><td><span class="win">Aprobación de herramienta</span> — <code>require_approval</code></td></tr>
+<tr><td>La salida de cada agente alimenta al siguiente</td><td><span class="win">Orquestación secuencial</span></td></tr>
+<tr><td>Transferencia entre especialistas durante el proceso</td><td><span class="win">Orquestación de chat grupal</span></td></tr>
+<tr><td>¿El agente eligió la herramienta correcta?</td><td>Evaluador de <span class="win">precisión de llamadas a herramientas</span></td></tr>
+<tr><td>¿Siguió sus instrucciones?</td><td>Evaluador de <span class="win">adherencia a la tarea</span></td></tr>
+<tr><td>¿Dónde se fueron el tiempo y los tokens?</td><td><span class="win">Trazabilidad</span> con Application Insights</td></tr>
+<tr><td>Resumen en el que importa más la recuperación</td><td><span class="win">ROUGE</span></td></tr>
+</tbody>
+</table>
+<div class="tip"><svg class="ic"><use href="#i-warning"></use></svg><span><em>Sin Application Insights no hay trazas.</em> La trazabilidad se exporta mediante OpenTelemetry a Azure Monitor: conecta el recurso al proyecto o no se registrará nada.</span></div>
+</div>
+</section>
+</div>
+<!-- ============================ key terms ============================= -->
+<div class="strip">
+<svg class="ic ic-l"><use href="#i-book"></use></svg>
+<h2>El vocabulario que Microsoft sigue renombrando</h2>
+<span class="hint">32 términos, una línea cada uno, con los nombres que utiliza actualmente el examen</span>
+</div>
+<div class="grid g4">
+<section class="card terms" style="--tone: var(--c1)">
+<div class="hd"><svg class="ic ic-l"><use href="#i-layers"></use></svg><h3>Plataforma</h3></div>
+<div class="bd">
+<dl class="gl">
+<dt>Microsoft Foundry</dt><dd>La plataforma para desarrollar IA en Azure: un portal más un SDK.</dd>
+<dt>Recurso de Foundry</dt><dd>El recurso de Azure que proporciona cómputo, almacenamiento y herramientas a los proyectos.</dd>
+<dt>Proyecto</dt><dd>Contiene las conexiones, datos, código y recursos de una solución. Pertenece a un único recurso.</dd>
+<dt>Proyecto basado en hub</dt><dd>La arquitectura clásica anterior. Los proyectos nuevos usan un proyecto sobre un recurso de Foundry.</dd>
+<dt>Herramientas de Foundry</dt><dd>API y modelos precompilados: Language, Speech, Translator, Document Intelligence y Content Understanding. Antes se llamaban Azure AI Services y, anteriormente, Cognitive Services.</dd>
+<dt>Foundry IQ</dt><dd>Una <b>base de conocimiento</b> sobre muchas <b>fuentes de conocimiento</b>; un agente accede a ella mediante MCP. No es el <b>almacén de conocimiento</b> de Azure AI Search, que contiene la salida enriquecida de un conjunto de aptitudes en Azure Storage.</dd>
+<dt>MCP</dt><dd>Model Context Protocol — mecanismo mediante el cual herramientas personalizadas y de terceros se conectan a un proyecto.</dd>
+<dt>Agente</dt><dd>Una configuración con nombre de un modelo, sus instrucciones y sus herramientas.</dd>
+</dl>
+</div>
+</section>
+<section class="card terms" style="--tone: var(--c2)">
+<div class="hd"><svg class="ic ic-l"><use href="#i-brain"></use></svg><h3>Modelos e implementación</h3></div>
+<div class="bd">
+<dl class="gl">
+<dt>LLM / SLM</dt><dd>Grande: razonamiento profundo, contexto largo y mayor cómputo. Pequeño: económico y rápido; funciona en hardware modesto y dispositivos edge.</dd>
+<dt>Reasoning model</dt><dd>Resuelve internamente un problema paso a paso. Matemáticas, código, ciencia y estrategia.</dd>
+<dt>Embedding model</dt><dd>Convierte texto en vectores. Impulsa la búsqueda semántica y RAG.</dd>
+<dt>Modelo multimodal</dt><dd>Recibe texto junto con imágenes o audio y responde con texto.</dd>
+<dt>Ficha del modelo</dt><dd>Proveedor, capacidades, benchmarks, notas de IA responsable y opciones de implementación.</dd>
+<dt>PTU</dt><dd>Unidad de rendimiento aprovisionado: capacidad reservada en lugar de pago por token.</dd>
+<dt>Nombre de implementación</dt><dd>Lo que pasas en el parámetro <code>model</code> para enrutar una solicitud.</dd>
+</dl>
+</div>
+</section>
+<section class="card terms" style="--tone: var(--c3)">
+<div class="hd"><svg class="ic ic-l"><use href="#i-code"></use></svg><h3>Desarrollo y fundamentación</h3></div>
+<div class="bd">
+<dl class="gl">
+<dt>Responses API</dt><dd>Con estado. Encadena turnos con <code>previous_response_id</code>; lee <code>response.output_text</code>. Recomendado para desarrollos nuevos.</dd>
+<dt>ChatCompletions API</dt><dd>Lista de mensajes sin estado. Reenvía el historial en cada turno; lee <code>choices[0].message.content</code>.</dd>
+<dt>DefaultAzureCredential</dt><dd>Autenticación basada en identidad de Entra ID. Opción de producción frente al uso de claves.</dd>
+<dt>Streaming</dt><dd><code>stream=True</code> devuelve la salida a medida que se genera, para que la interfaz nunca parezca bloqueada.</dd>
+<dt>Almacén vectorial</dt><dd>Contenido de archivos indexado y dividido en fragmentos que <code>file_search</code> consulta.</dd>
+<dt>Fundamentación</dt><dd>Proporcionar al modelo hechos reales en los que basar su respuesta en lugar de dejarlo adivinar.</dd>
+<dt>Similitud coseno</dt><dd>El ángulo entre dos vectores. Un valor cercano a 1 significa proximidad semántica.</dd>
+<dt>Ventana de contexto</dt><dd>Todo lo enviado en una solicitud: instrucciones, historial, esquemas de herramientas, salida de herramientas y texto recuperado.</dd>
+</dl>
+</div>
+</section>
+<section class="card terms" style="--tone: var(--c5)">
+<div class="hd"><svg class="ic ic-l"><use href="#i-shield"></use></svg><h3>Ajuste fino, evaluación y seguridad</h3></div>
+<div class="bd">
+<dl class="gl">
+<dt>Zero / one / few-shot</dt><dd>Ningún ejemplo, un ejemplo o varios ejemplos dentro del prompt.</dd>
+<dt>Sesgo de recencia</dt><dd>El texto cercano al final de un prompt tiene mayor peso.</dd>
+<dt>Destilación</dt><dd>Ajustar un modelo pequeño con la salida de uno grande para lograr una calidad similar a menor coste.</dd>
+<dt>Deriva</dt><dd>Tiene dos sentidos. Tras el ajuste fino: especialización excesiva hasta degradar el rendimiento general. En supervisión: cambio del comportamiento de un modelo implementado respecto a su línea base con el tiempo.</dd>
+<dt>Conversación</dt><dd>Historial de chat del lado del servidor que un agente consulta en turnos posteriores.</dd>
+<dt>Tasa de defectos</dt><dd>Proporción de respuestas en o por encima de un umbral de gravedad, normalmente Medio.</dd>
+<dt>Fundamentación</dt><dd>Indica si la respuesta se basa en el contexto proporcionado. Groundedness Pro produce un veredicto de sí o no.</dd>
+<dt>Escudos de prompts</dt><dd>Detección de abuso para uso indebido sistemático e intentos de sobreescribir el prompt del sistema.</dd>
+<dt>Nota de transparencia</dt><dd>Documentación de Microsoft sobre las limitaciones conocidas de un servicio.</dd>
+</dl>
+</div>
+</section>
+</div>
+
+<!-- ====================== expanded reference from study guide ====================== -->
+<div class="strip" id="expanded-reference">
+  <svg class="ic ic-l"><use href="#i-book"></use></svg>
+  <h2>Referencia expandida de la guía de estudio</h2>
+  <span class="hint">los detalles que faltaban para resolver bancos de preguntas sin saltar a Learn</span>
+</div>
+<div class="expanded-note">
+  <span class="kicker">Versión extendida</span>
+  <b>Basada en la guía AI-103 del 3 de octubre de 2026.</b>
+  Esta ampliación conserva las etiquetas <b>preview</b> y <b>verificar</b> cuando la propia guía advierte que una capacidad, nombre de SDK o límite puede cambiar.
+  Úsala como mapa de decisión: primero responde la pregunta; si dudas, localiza la palabra clave del escenario con <b>Ctrl+F</b>.
+  <div class="quickmap">
+    <a href="#d1-deep">D1 · despliegues, RBAC, red</a>
+    <a href="#d2-deep">D2 · modelos, agentes, tools</a>
+    <a href="#d3-deep">D3 · visión y multimodal</a>
+    <a href="#d4-deep">D4 · Language, Translator, Speech</a>
+    <a href="#d5-deep">D5 · Search, RAG, documentos</a>
+    <a href="#decision-engine">⚡ Decisiones rápidas</a>
+    <a href="#syntax-traps">⌨ Trampas de sintaxis</a>
+    <a href="#symptom-index">🩺 Índice de síntomas</a>
+  </div>
+</div>
+
+<!-- ====================== exam strategy ====================== -->
+<div class="strip">
+  <svg class="ic ic-l"><use href="#i-target"></use></svg>
+  <h2>Modo banco de preguntas: cómo leer el examen</h2>
+  <span class="hint">evita perder puntos por lectura aunque conozcas el servicio</span>
+</div>
+<div class="grid g3">
+  <section class="card" style="--tone:var(--c1)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-checklist"></use></svg><h3>Formatos que debes reconocer</h3></div>
+    <div class="bd">
+      <ul>
+        <li>Selección única, doble o triple; en “Each correct answer presents part of the solution” cuenta cuántas opciones exige.</li>
+        <li>Listas desplegables con un punto por selección correcta.</li>
+        <li>Código por completar y valores que se arrastran a un fragmento.</li>
+        <li>Escenarios cortos con varios requisitos: una opción suele fallar solo en su última cláusula.</li>
+      </ul>
+      <div class="tip"><svg class="ic"><use href="#i-lightbulb"></use></svg><span><em>Empieza por el final.</em> Lee primero la última línea de la pregunta: te dice qué debes decidir y cuántas respuestas marcar.</span></div>
+    </div>
+  </section>
+  <section class="card" style="--tone:var(--c4)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-eye"></use></svg><h3>Palabras que cambian la respuesta</h3></div>
+    <div class="bd">
+      <div class="pills">
+        <span class="pill on">sin código propio</span><span class="pill on">sin entrenar</span>
+        <span class="pill on">tiempo real</span><span class="pill on">mínimo privilegio</span>
+        <span class="pill on">determinista</span><span class="pill on">residencia</span>
+        <span class="pill on">un solo servicio</span><span class="pill on">respuesta exacta</span>
+      </div>
+      <h4><svg class="ic ic-s"><use href="#i-warning"></use></svg> Lectura disciplinada</h4>
+      <ul>
+        <li>Lee negaciones: <b>no deben</b>, <b>sin</b>, <b>excepto</b>.</li>
+        <li>Vigila inversiones: origen/destino, permitido/bloqueado, entrada/salida.</li>
+        <li>Un rol correcto con un ámbito demasiado amplio sigue siendo incorrecto.</li>
+      </ul>
+    </div>
+  </section>
+  <section class="card" style="--tone:var(--c3)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-scales"></use></svg><h3>Desempates recurrentes</h3></div>
+    <div class="bd">
+      <ul>
+        <li>Si el escenario enfatiza <b>costo, latencia o determinismo</b>, el modelo más grande rara vez es la mejor respuesta.</li>
+        <li>Un control <b>determinista</b> —filtro, allowlist o aprobación— gana a una instrucción en el prompt.</li>
+        <li>Si un servicio administrado resuelve el requisito <b>sin código</b>, gana a una solución a medida.</li>
+        <li>Si la pregunta parece heredada, la guía indica elegir el comportamiento de la documentación vigente.</li>
+      </ul>
+      <div class="tip"><svg class="ic"><use href="#i-clock"></use></svg><span>Si una pregunta te bloquea más de 2–3 minutos, marca la mejor opción, señálala para revisión y sigue.</span></div>
+    </div>
+  </section>
+</div>
+
+<!-- ====================== domain 1 deep ====================== -->
+<div class="strip" id="d1-deep">
+  <svg class="ic ic-l"><use href="#i-settings"></use></svg>
+  <h2>Dominio 1 · Operación, seguridad e infraestructura — referencia profunda</h2>
+  <span class="hint">25–30% · despliegues, cuotas, identidad, red, monitoreo, evaluación y guardrails</span>
+</div>
+<div class="grid g3">
+  <section class="card" style="--tone:var(--c1)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-gauge"></use></svg><h3>Cuotas, 429, costo y versiones</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Concepto</th><th>Qué recordar</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Standard</strong></td><td>Pago por uso; puede devolver 429 en picos.</td></tr>
+          <tr><td><strong>Batch</strong></td><td>Asíncrono, objetivo de 24 h y menor precio; volumen masivo sin urgencia.</td></tr>
+          <tr><td><strong>Provisioned / PTU</strong></td><td>Capacidad reservada; carga alta y sostenida con latencia/rendimiento predecibles.</td></tr>
+          <tr><td><strong>Global / Data Zone / Regional</strong></td><td>Global maximiza capacidad; Data Zone mantiene la zona geográfica; Regional restringe a una región.</td></tr>
+          <tr><td><strong>TPM / RPM</strong></td><td>Superar cualquiera devuelve <b>429</b>. La relación RPM exacta se marca <span class="tag verify">verificar</span>.</td></tr>
+        </tbody>
+      </table>
+      <div class="formula">tokens estimados = tokens del prompt + max_tokens</div>
+      <ul class="small">
+        <li>El servicio descuenta esa estimación al llegar la solicitud; un <code>max_tokens</code> enorme puede provocar 429 aun con consumo real bajo.</li>
+        <li>Mitigación: <b>Retry-After + backoff exponencial</b>, aumentar cuota si existe y dimensionar <code>max_tokens</code> cerca de la respuesta esperada.</li>
+        <li>No cambies a PTU si el requisito exige seguir en pago por uso.</li>
+      </ul>
+      <h4><svg class="ic ic-s"><use href="#i-flash"></use></svg> Dos palancas muy preguntadas</h4>
+      <ul class="small">
+        <li><b>Prompt caching:</b> reutiliza el prefijo idéntico —la guía cita ~1,024 tokens—; pon la parte fija primero y la variable al final.</li>
+        <li><b>Model router:</b> un endpoint enruta consultas simples/complejas entre varios modelos sin lógica propia de enrutamiento.</li>
+      </ul>
+      <div class="tip"><svg class="ic"><use href="#i-branch"></use></svg><span><em>Versiones.</em> Fija una versión para estabilidad. Prueba una nueva en otro despliegue, ejecuta regresión y cambia tráfico antes del retiro: patrón blue/green. El despliegue paralelo consume cuota en ambos.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c1)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-lock"></use></svg><h3>Entra ID, identidades y RBAC</h3></div>
+    <div class="bd">
+      <ul class="small">
+        <li><b>Autenticación:</b> Entra ID es la opción recomendada; la alternativa es la clave. SAML y Kerberos no son métodos admitidos por estos servicios.</li>
+        <li><b>Managed identity:</b> la asignada por sistema vive/muere con el recurso; la asignada por usuario es independiente y reutilizable.</li>
+        <li><b>disableLocalAuth:</b> deshabilita la autenticación local y obliga a usar Entra ID. Guardar o rotar una clave no la elimina.</li>
+        <li><b>Azure Policy + Deny:</b> impide crear recursos que incumplan una política; una alerta solo avisa.</li>
+      </ul>
+      <h4><svg class="ic ic-s"><use href="#i-people"></use></svg> Roles de Foundry</h4>
+      <table class="compact">
+        <thead><tr><th>Rol</th><th>Capacidad clave</th><th>Límite</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Foundry User</strong></td><td>Crear/ejecutar agentes y usar modelos dentro del proyecto.</td><td>No administra proyectos ni permisos.</td></tr>
+          <tr><td><strong>Foundry Project Manager</strong></td><td>Lo anterior + crear proyectos y asignar Foundry User.</td><td>No crea cuentas.</td></tr>
+          <tr><td><strong>Foundry Account Owner</strong></td><td>Administra cuenta, recursos y proyectos; asigna Foundry User.</td><td>No incluye automáticamente acciones de datos del proyecto.</td></tr>
+          <tr><td><strong>Foundry Owner</strong></td><td>Control de plano de control y datos.</td><td>No crea asignaciones de rol.</td></tr>
+        </tbody>
+      </table>
+      <div class="tip"><svg class="ic"><use href="#i-scales"></use></svg><span><em>Dos ejes de RBAC:</em> rol correcto + ámbito mínimo. Dar Contributor u Owner a nivel de suscripción suele romper mínimo privilegio aunque “funcione”.</span></div>
+      <div class="tip"><svg class="ic"><use href="#i-layers"></use></svg><span><em>Control plane vs data plane.</em> Crear despliegues, cambiar red o borrar recursos = plano de control y Activity Log. Invocar un modelo o ejecutar un agente = plano de datos.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c1)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-globe"></use></svg><h3>Red privada y DNS</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Configuración</th><th>Efecto</th></tr></thead>
+        <tbody>
+          <tr><td><strong>All networks</strong></td><td>Endpoint accesible desde Internet.</td></tr>
+          <tr><td><strong>Selected networks</strong></td><td>Solo redes/IP permitidas, pero el endpoint público sigue existiendo.</td></tr>
+          <tr><td><strong>Disabled + private endpoint</strong></td><td>Solo IP privada; patrón para “sin ruta desde Internet”.</td></tr>
+          <tr><td><strong>Service endpoint</strong></td><td>Tráfico por backbone de Azure, pero el recurso conserva IP pública.</td></tr>
+          <tr><td><strong>Shared private link</strong></td><td>Conexión privada desde AI Search hacia Storage; se aprueba en Storage.</td></tr>
+        </tbody>
+      </table>
+      <div class="tip"><svg class="ic"><use href="#i-warning"></use></svg><span><em>Trampa DNS.</em> Un private endpoint necesita una zona DNS privada vinculada a cada VNet que lo usa. El peering conecta redes, pero <b>no comparte</b> los vínculos de la zona DNS. Si el nombre resuelve a IP pública y el acceso público está deshabilitado, aparece un 403.</span></div>
+      <ul class="small">
+        <li>Solución al 403 por peering: vincular la private DNS zone a la VNet del cliente o usar reenviador DNS.</li>
+        <li>Ni subir cuota, ni agregar una IP al firewall, ni un NSG corrigen un fallo de resolución de nombres.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<div class="grid g3">
+  <section class="card" style="--tone:var(--c1)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-chart"></use></svg><h3>Observabilidad: qué herramienta responde qué</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Pregunta</th><th>Herramienta</th></tr></thead>
+        <tbody>
+          <tr><td>¿Quién creó, cambió o eliminó el recurso?</td><td><span class="win">Activity Log</span></td></tr>
+          <tr><td>¿Cómo va el servicio: solicitudes, 429, tokens, latencia?</td><td><span class="win">Azure Monitor: métricas + registros</span></td></tr>
+          <tr><td>¿Qué ocurrió paso a paso en una solicitud?</td><td><span class="win">Tracing: OpenTelemetry + Application Insights</span></td></tr>
+          <tr><td>¿Las respuestas reales son seguras y fundamentadas?</td><td><span class="win">Production monitoring</span></td></tr>
+          <tr><td>¿Hay amenazas o abuso?</td><td><span class="win">Defender for Cloud</span> <span class="tag verify">verificar plan</span></td></tr>
+          <tr><td>¿Cómo limitar tokens por equipo y atribuir consumo?</td><td><span class="win">API Management</span></td></tr>
+        </tbody>
+      </table>
+      <h4><svg class="ic ic-s"><use href="#i-database"></use></svg> Diagnostic settings</h4>
+      <ul class="small">
+        <li>No están activos por defecto: se habilitan <b>por recurso</b>.</li>
+        <li>Destinos válidos: <b>Log Analytics</b> para consultas, <b>Storage</b> para archivo y <b>Event Hubs</b> para SIEM.</li>
+        <li>Cosmos DB, Key Vault y SQL no son destinos de diagnostic settings.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c1)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-beaker"></use></svg><h3>Tres formas de evaluar</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Tipo</th><th>Qué hace</th><th>Úsalo para</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Dataset</strong></td><td>Puntúa respuestas ya guardadas; no regenera.</td><td>Regresión de una salida fija.</td></tr>
+          <tr><td><strong>Modelo</strong></td><td>Reenvía los mismos prompts a uno o más despliegues.</td><td>Comparar modelos o versiones.</td></tr>
+          <tr><td><strong>Agente</strong></td><td>Mide trayectoria, intención y herramientas.</td><td>Intent Resolution, Task Adherence, Tool Selection/Input/Call Success.</td></tr>
+        </tbody>
+      </table>
+      <ul class="small">
+        <li><b>Custom evaluator:</b> código o rúbrica con LLM juez para criterios de dominio no cubiertos.</li>
+        <li><b>CI/CD:</b> dataset JSONL + evaluadores + umbral; si cae la calidad, falla el pipeline y los resultados quedan en el proyecto.</li>
+        <li><b>AI Red Teaming Agent:</b> simula ataques y calcula ASR; mide resistencia, no calidad.</li>
+      </ul>
+      <div class="tip"><svg class="ic"><use href="#i-search"></use></svg><span><em>Groundedness necesita contexto.</em> Si el dataset no mapea el fragmento recuperado, el evaluador no tiene contra qué comparar.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c1)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-shield"></use></svg><h3>Guardrails: detector correcto</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Control</th><th>Detecta / resuelve</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Categorías de daño</strong></td><td>Odio, sexual, violencia y autolesión; safe/low/medium/high.</td></tr>
+          <tr><td><strong>Prompt Shields directo</strong></td><td>Jailbreak del usuario.</td></tr>
+          <tr><td><strong>Prompt Shields indirecto</strong></td><td>Instrucciones ocultas en documentos o datos externos.</td></tr>
+          <tr><td><strong>Protected material</strong></td><td>Texto o código protegido en la salida.</td></tr>
+          <tr><td><strong>Groundedness detection</strong></td><td>Afirmaciones sin respaldo en fuentes. <span class="tag preview">preview</span></td></tr>
+          <tr><td><strong>Task adherence</strong></td><td>Si el agente se mantiene en su tarea. <span class="tag verify">verificar</span></td></tr>
+          <tr><td><strong>Blocklist</strong></td><td>Términos exactos; determinista y editable sin redesplegar.</td></tr>
+          <tr><td><strong>Custom categories</strong></td><td>Rapid = pocos ejemplos y rápido; Standard = entrenamiento formal.</td></tr>
+        </tbody>
+      </table>
+      <div class="tip"><svg class="ic"><use href="#i-info"></use></svg><span><em>Annotate</em> marca metadatos sin bloquear. <em>Annotate and block</em> marca y bloquea. Es una pista frecuente en fases iniciales de monitoreo.</span></div>
+      <div class="tip"><svg class="ic"><use href="#i-gauge"></use></svg><span>Umbral = <b>primer nivel que se bloquea</b>. Permitir hasta low ⇒ umbral medium. Permitir solo safe ⇒ umbral low. High es el más permisivo.</span></div>
+    </div>
+  </section>
+</div>
+
+<!-- ====================== domain 2 deep ====================== -->
+<div class="strip" id="d2-deep">
+  <svg class="ic ic-l"><use href="#i-brain"></use></svg>
+  <h2>Dominio 2 · IA generativa y agentes — referencia profunda</h2>
+  <span class="hint">30–35% · modelos, parámetros, tools, estado, multiagente, RAG y fine-tuning</span>
+</div>
+
+<div class="grid g3">
+  <section class="card" style="--tone:var(--c2)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-settings"></use></svg><h3>Parámetros del modelo</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Parámetro</th><th>Qué hace</th><th>Trampa</th></tr></thead>
+        <tbody>
+          <tr><td><code>temperature</code></td><td>Ajusta aleatoriedad.</td><td>No da veracidad ni controla longitud.</td></tr>
+          <tr><td><code>top_p</code></td><td>Recorta candidatos por probabilidad acumulada.</td><td>Normalmente ajusta uno: temperature <i>o</i> top_p.</td></tr>
+          <tr><td><code>max_tokens</code></td><td>Techo de salida.</td><td>Cuenta en la estimación de TPM; <code>finish_reason=length</code> si se corta.</td></tr>
+          <tr><td><code>max_completion_tokens</code></td><td>Techo en modelos de razonamiento.</td><td>Incluye tokens de razonamiento <span class="tag verify">verificar por modelo</span>.</td></tr>
+          <tr><td><code>seed</code></td><td>Reproducibilidad “en la medida de lo posible”.</td><td>No garantiza salida idéntica.</td></tr>
+          <tr><td><strong>Streaming</strong></td><td>Reduce tiempo hasta ver los primeros tokens.</td><td>No acelera el tiempo total de generación.</td></tr>
+        </tbody>
+      </table>
+      <div class="tip"><svg class="ic"><use href="#i-lightbulb"></use></svg><span>Clasificación/extracción ⇒ temperatura baja. Creatividad ⇒ más alta. Para controlar longitud real, pídesela en el prompt; <code>max_tokens</code> solo pone un techo.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c2)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-function"></use></svg><h3>Function calling: ciclo de 5 pasos</h3></div>
+    <div class="bd">
+      <ol style="padding-left:22px;font-size:18px;line-height:1.38">
+        <li>La app envía mensaje + definiciones de funciones.</li>
+        <li>El modelo devuelve <b>nombre + argumentos JSON + id</b>.</li>
+        <li><b>Tu aplicación ejecuta la función</b>; el modelo no ejecuta código.</li>
+        <li>Reenvías el mensaje del asistente y un mensaje <code>tool</code> con el mismo <code>tool_call_id</code>.</li>
+        <li>Llamas de nuevo al modelo para redactar la respuesta final.</li>
+      </ol>
+      <ul class="small">
+        <li>Con llamadas paralelas hay un mensaje <code>tool</code> por llamada.</li>
+        <li><code>tool_choice</code> puede forzar una función; una instrucción “usa siempre la función” no lo garantiza.</li>
+        <li><code>strict</code> en la definición hace que los argumentos respeten el esquema.</li>
+      </ul>
+      <div class="tip"><svg class="ic"><use href="#i-warning"></use></svg><span><em>Regla de examen:</em> si el requisito dice “sin escribir ni hospedar código”, <b>function calling no encaja</b>. Usa una herramienta integrada, OpenAPI, MCP, Logic Apps o Functions según el caso.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c2)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-code"></use></svg><h3>JSON y salidas estructuradas</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Enfoque</th><th>Garantía</th></tr></thead>
+        <tbody>
+          <tr><td>“Devuelve JSON” en prompt</td><td>No garantiza estructura ni siquiera ausencia de texto extra.</td></tr>
+          <tr><td><strong>JSON mode</strong></td><td>JSON sintácticamente válido, pero no tu esquema.</td></tr>
+          <tr><td><strong>Structured outputs + <code>strict</code></strong></td><td>Campos, tipos, required y valores de enum conforme al esquema.</td></tr>
+        </tbody>
+      </table>
+      <ul class="small">
+        <li>En esquemas estrictos suele exigirse <code>additionalProperties: false</code> y declarar los campos requeridos.</li>
+        <li>Dos límites: una negativa de seguridad puede devolver un campo de rechazo, y una salida cortada por tokens puede dejar el JSON incompleto.</li>
+      </ul>
+      <div class="tip"><svg class="ic"><use href="#i-lock"></use></svg><span>Si una API necesita un <b>parámetro obligatorio al invocar</b>, usa entrada estructurada requerida ligada al argumento; si necesitas una <b>respuesta con esquema</b>, usa salida estructurada. Una conexión guarda credenciales, no esos requisitos.</span></div>
+    </div>
+  </section>
+</div>
+
+<div class="grid g3">
+  <section class="card" style="--tone:var(--c2)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-bot"></use></svg><h3>Foundry Agent Service: anatomía y estado</h3></div>
+    <div class="bd">
+      <h4><svg class="ic ic-s"><use href="#i-check"></use></svg> Obligatorio</h4>
+      <div class="pills">
+        <span class="pill on">nombre</span><span class="pill on">despliegue de modelo</span><span class="pill on">instrucciones</span>
+      </div>
+      <p class="lede" style="margin-top:10px">Las herramientas son opcionales. Un archivo YAML o un vector store no son requisitos de configuración obligatorios.</p>
+      <h4><svg class="ic ic-s"><use href="#i-chat"></use></svg> Estado y memoria</h4>
+      <ul class="small">
+        <li><b>Una conversación por sesión de usuario.</b> Crear una por mensaje pierde el contexto; compartirla entre usuarios mezcla datos.</li>
+        <li>La aplicación conserva el id de conversación y metadatos de sesión.</li>
+        <li><b>Memoria a largo plazo</b> conserva información entre sesiones por usuario <span class="tag preview">preview</span>.</li>
+      </ul>
+      <h4><svg class="ic ic-s"><use href="#i-database"></use></svg> Dónde viven los datos</h4>
+      <ul class="small">
+        <li><b>Básica:</b> almacenamiento administrado por Microsoft.</li>
+        <li><b>Estándar:</b> tus propios Cosmos DB (conversaciones), Storage (archivos) y AI Search (vector stores); úsala para residencia, aislamiento o auditoría.</li>
+      </ul>
+      <div class="tip"><svg class="ic"><use href="#i-branch"></use></svg><span>La guía distingue agentes de <b>prompt</b>, de <b>flujo de trabajo</b> y <b>hospedados</b>; el estado exacto de cada capacidad se marca <span class="tag verify">verificar</span>.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c2)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-plug"></use></svg><h3>Herramientas del agente: mapa completo</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Herramienta</th><th>Úsala para</th></tr></thead>
+        <tbody>
+          <tr><td><strong>File Search</strong></td><td>Documentos subidos; vector store administrado. No calcula.</td></tr>
+          <tr><td><strong>Azure AI Search</strong></td><td>Índice propio con filtros, seguridad e ingesta controlada.</td></tr>
+          <tr><td><strong>Foundry IQ</strong></td><td>Base de conocimiento reutilizable por varios agentes vía MCP. <span class="tag preview">preview</span></td></tr>
+          <tr><td><strong>Code Interpreter</strong></td><td>Python aislado: calcular, analizar archivos, crear gráficos.</td></tr>
+          <tr><td><strong>Web search / Grounding con Bing</strong></td><td>Información pública y actual con citas.</td></tr>
+          <tr><td><strong>Bing Custom Search</strong></td><td>Web restringida a sitios que defines.</td></tr>
+          <tr><td><strong>Function calling</strong></td><td>Lógica propia ejecutada por tu aplicación.</td></tr>
+          <tr><td><strong>OpenAPI</strong></td><td>API REST con especificación, sin escribir el cliente.</td></tr>
+          <tr><td><strong>MCP</strong></td><td>Herramientas publicadas por un servidor MCP.</td></tr>
+          <tr><td><strong>Logic Apps / Azure Functions</strong></td><td>Flujos o código ya construido en Azure como acción.</td></tr>
+        </tbody>
+      </table>
+      <div class="tip"><svg class="ic"><use href="#i-info"></use></svg><span>“Saber algo” ⇒ herramienta de <b>conocimiento</b>. “Hacer algo” ⇒ herramienta de <b>acción</b>. Recuperar texto de un CSV no es lo mismo que promediarlo: para cálculo, Code Interpreter.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c2)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-shield"></use></svg><h3>MCP y OpenAPI: control determinista</h3></div>
+    <div class="bd">
+      <h4><svg class="ic ic-s"><use href="#i-plug"></use></svg> MCP</h4>
+      <ul class="small">
+        <li>Configura <code>server_url</code>, etiqueta, <code>allowed_tools</code> y <code>require_approval</code>.</li>
+        <li>Diseño típico: lecturas <b>never</b>, escrituras/acciones sensibles <b>always</b>.</li>
+        <li><b>Allowlist + aprobación por herramienta</b> es determinista; pedir “confirma antes” en las instrucciones no lo es.</li>
+      </ul>
+      <h4><svg class="ic ic-s"><use href="#i-document"></use></svg> OpenAPI</h4>
+      <ul class="small">
+        <li>La especificación describe la API; las credenciales se guardan en una <b>conexión del proyecto</b>, nunca en el prompt.</li>
+        <li>Parámetro obligatorio al invocar ⇒ entrada estructurada requerida.</li>
+        <li>Respuesta con esquema ⇒ salida estructurada.</li>
+      </ul>
+      <div class="tip"><svg class="ic"><use href="#i-warning"></use></svg><span><code>tool_choice</code> obliga a llamar una herramienta, pero no garantiza por sí solo que el modelo pase un parámetro concreto.</span></div>
+    </div>
+  </section>
+</div>
+
+<div class="grid g3">
+  <section class="card" style="--tone:var(--c2)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-people"></use></svg><h3>Patrones multiagente</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Patrón</th><th>Cómo funciona</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Agentes conectados</strong></td><td>El principal invoca especialistas como herramientas y conserva la respuesta final.</td></tr>
+          <tr><td><strong>Handoff</strong></td><td>La conversación se transfiere por completo; responde el agente receptor.</td></tr>
+          <tr><td><strong>Secuencial</strong></td><td>Salida de un paso alimenta al siguiente.</td></tr>
+          <tr><td><strong>Concurrente</strong></td><td>Especialistas trabajan en paralelo.</td></tr>
+          <tr><td><strong>Workflow</strong></td><td>Lógica determinista de pasos y condiciones.</td></tr>
+          <tr><td><strong>A2A</strong></td><td>Protocolo abierto para interoperar entre sistemas de agentes distintos.</td></tr>
+        </tbody>
+      </table>
+      <div class="tip"><svg class="ic"><use href="#i-scales"></use></svg><span>Divide en varios agentes cuando necesitas aislar permisos/herramientas, simplificar instrucciones o explotar especialistas. Si solo hay un coordinador que decide a quién delegar, <b>agentes conectados</b>.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c2)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-search"></use></svg><h3>RAG, prompt o fine-tuning</h3></div>
+    <div class="bd">
+      <ol style="padding-left:22px;font-size:18px;line-height:1.38">
+        <li><b>Prompt engineering</b>: barato, rápido y reversible.</li>
+        <li><b>RAG</b>: falta conocimiento, es privado o cambia con frecuencia; permite citas sin tocar el modelo.</li>
+        <li><b>Fine-tuning</b>: el modelo ya sabe el tema pero quieres comportamiento, estilo o formato estable.</li>
+      </ol>
+      <ul class="small">
+        <li>Fine-tuning de chat: JSONL, una conversación por línea, lista de <code>messages</code> con roles.</li>
+        <li>Fine-tuning implica entrenar y hospedar la versión ajustada.</li>
+        <li>Sin datos etiquetados y con reglas que cambian, un modelo multimodal con prompt + salida estructurada suele ganar a entrenar un clasificador.</li>
+      </ul>
+      <div class="tip"><svg class="ic"><use href="#i-brain"></use></svg><span><em>Pregunta decisiva:</em> ¿falta <b>conocimiento</b> o falla el <b>comportamiento</b>? Conocimiento ⇒ RAG. Comportamiento estable + dataset de calidad ⇒ fine-tuning.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c2)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-image"></use></svg><h3>Entrada multimodal en chat</h3></div>
+    <div class="bd">
+      <ul class="small">
+        <li>La imagen viaja dentro del mensaje de usuario como una lista de partes.</li>
+        <li>La parte usa <code>type: image_url</code> y un objeto <code>image_url</code> anidado con <code>url</code>.</li>
+        <li>Si no existe URL pública, usa un <b>data URI en base64</b>: <code>data:image/jpeg;base64,...</code>.</li>
+      </ul>
+      <pre class="codebox">{'role':'user','content':[
+  {'type':'text','text':'Describe los daños'},
+  {'type':'image_url',
+   'image_url':{'url':'data:image/jpeg;base64,...'}}
+]}</pre>
+      <div class="tip"><svg class="ic"><use href="#i-warning"></use></svg><span>Trampa de sintaxis: <code>image_url</code> no es una cadena directamente; es un <b>objeto anidado</b>.</span></div>
+    </div>
+  </section>
+</div>
+
+<!-- ====================== domain 3 deep ====================== -->
+<div class="strip" id="d3-deep">
+  <svg class="ic ic-l"><use href="#i-image"></use></svg>
+  <h2>Dominio 3 · Visión y contenido multimodal — referencia profunda</h2>
+  <span class="hint">10–15% · Image Analysis, OCR, generación/edición, video y Content Understanding</span>
+</div>
+
+<div class="grid g3">
+  <section class="card" style="--tone:var(--c3)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-eye"></use></svg><h3>Image Analysis: función → salida</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Feature</th><th>Devuelve</th></tr></thead>
+        <tbody>
+          <tr><td><code>caption</code></td><td>Una frase de toda la imagen.</td></tr>
+          <tr><td><code>denseCaptions</code></td><td>Varias descripciones por región + bounding box.</td></tr>
+          <tr><td><code>tags</code></td><td>Conceptos genéricos; sin ubicación.</td></tr>
+          <tr><td><code>objects</code></td><td>Objetos + ubicación aproximada.</td></tr>
+          <tr><td><code>people</code></td><td>Personas + cuadro + confianza; <b>sin identificar</b>.</td></tr>
+          <tr><td><code>smartCrops</code></td><td>Coordenadas de recorte; <b>tu código recorta</b>.</td></tr>
+          <tr><td><code>read</code></td><td>Texto visible impreso y manuscrito.</td></tr>
+        </tbody>
+      </table>
+      <div class="tip"><svg class="ic"><use href="#i-info"></use></svg><span>Un bounding box es x/y de la esquina superior izquierda + ancho/alto. Cada función tiene su propio resultado: si no la pides, no la recibes.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c3)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-scales"></use></svg><h3>Qué servicio de visión elegir</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Necesidad</th><th>Respuesta</th></tr></thead>
+        <tbody>
+          <tr><td>Conceptos generales sin entrenar</td><td><span class="win">Image Analysis</span></td></tr>
+          <tr><td>Categorías propias con datos etiquetados</td><td><span class="win">Custom Vision</span></td></tr>
+          <tr><td>Análisis facial/biométrico</td><td><span class="win">Face</span>, acceso restringido</td></tr>
+          <tr><td>Presencia y movimiento en video, zonas/entradas</td><td><span class="win">Spatial Analysis</span> <span class="tag verify">verificar</span></td></tr>
+          <tr><td>Reglas que cambian, sin etiquetas, descripción natural</td><td><span class="win">Modelo multimodal + prompt + structured output</span></td></tr>
+        </tbody>
+      </table>
+      <div class="tip"><svg class="ic"><use href="#i-warning"></use></svg><span>“Contar personas sin identificar ni usar biometría” ⇒ <b>people</b> de Image Analysis, no Face. Una persona de espaldas puede no tener un rostro visible.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c3)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-scan"></use></svg><h3>Elegir OCR</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Entrada / requisito</th><th>Usa</th></tr></thead>
+        <tbody>
+          <tr><td>Foto con algo de texto, respuesta síncrona</td><td><strong>Image Analysis Read</strong></td></tr>
+          <tr><td>PDF o documento escaneado de varias páginas</td><td><strong>Document Intelligence Read o Layout</strong></td></tr>
+          <tr><td>PDF escaneado → PDF con texto incrustado</td><td><strong>prebuilt-read + output=pdf</strong></td></tr>
+          <tr><td>Texto + campos propios / salida para RAG</td><td><strong>Content Understanding</strong></td></tr>
+        </tbody>
+      </table>
+      <div class="tip"><svg class="ic"><use href="#i-document"></use></svg><span>OCR reconoce caracteres y posición; por sí solo no entiende estructura, tablas ni campos. Para estructura de documentos usa Layout o Content Understanding.</span></div>
+    </div>
+  </section>
+</div>
+
+<div class="grid g3">
+  <section class="card" style="--tone:var(--c3)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-sparkle"></use></svg><h3>Generar vs editar imágenes</h3></div>
+    <div class="bd">
+      <ul class="small">
+        <li><b>Generación:</b> prompt de texto ⇒ imagen nueva.</li>
+        <li><b>Edición / inpainting:</b> imagen original + máscara + prompt ⇒ cambia solo la región indicada.</li>
+        <li>Si el requisito dice “conservar el producto y reemplazar solo el fondo”, usa el endpoint de <b>edición</b>, no generación.</li>
+        <li>Vision analiza; <b>no</b> genera ni edita. <code>smartCrops</code> tampoco edita: solo da coordenadas.</li>
+        <li>Los filtros de contenido pueden actuar sobre el prompt de entrada y sobre la imagen generada de salida.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c3)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-video"></use></svg><h3>Sora 2: trabajo asíncrono</h3></div>
+    <div class="bd">
+      <span class="tag preview">preview · verificar</span>
+      <ol style="padding-left:22px;font-size:18px;line-height:1.38;margin-top:10px">
+        <li><code>client.videos.create(...)</code> crea el trabajo.</li>
+        <li><code>client.videos.retrieve(video.id)</code> consulta estado.</li>
+        <li><code>download_content(...)</code> descarga el MP4.</li>
+      </ol>
+      <div class="pills">
+        <span class="pill">queued</span><span class="pill">in_progress</span><span class="pill on">completed</span>
+        <span class="pill">failed</span><span class="pill">cancelled</span>
+      </div>
+      <ul class="small" style="margin-top:10px">
+        <li><code>create_and_poll</code> combina crear + sondear; no es la opción si el código ya implementa su propio polling.</li>
+        <li><code>remix</code> modifica un video existente.</li>
+        <li>Con imagen de referencia, la resolución debe coincidir con el tamaño solicitado.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c3)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-document"></use></svg><h3>Content Understanding multimodal</h3></div>
+    <div class="bd">
+      <ul class="small">
+        <li>Analizadores base por <b>documento, imagen, audio y video</b>; uno personalizado hereda de un base y define un esquema.</li>
+        <li>Video puede entregar transcripción, escenas, fotogramas clave y campos del esquema.</li>
+        <li>Salida: <b>JSON + Markdown</b>, útil para RAG.</li>
+      </ul>
+      <table class="compact">
+        <thead><tr><th>Método de campo</th><th>Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Extract</strong></td><td>Toma el valor literal del contenido.</td></tr>
+          <tr><td><strong>Generate</strong></td><td>Produce un valor no literal, como resumen o evaluación.</td></tr>
+          <tr><td><strong>Classify</strong></td><td>Asigna una categoría de una lista.</td></tr>
+        </tbody>
+      </table>
+      <div class="tip"><svg class="ic"><use href="#i-scales"></use></svg><span>Tipo conocido con modelo prebuilt ⇒ <b>Document Intelligence</b>. Esquema propio, multimodal o salida para RAG/agentes ⇒ <b>Content Understanding</b>.</span></div>
+    </div>
+  </section>
+</div>
+
+<div class="grid g3">
+  <section class="card" style="--tone:var(--c3)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-search"></use></svg><h3>Buscar imágenes por significado</h3></div>
+    <div class="bd">
+      <p class="lede">Los <b>embeddings multimodales</b> colocan imágenes y texto en el mismo espacio vectorial.</p>
+      <ol style="padding-left:22px;font-size:18px;line-height:1.38">
+        <li>Vectoriza todas las imágenes y guarda los vectores en AI Search.</li>
+        <li>Vectoriza la consulta —texto o imagen— con <b>el mismo modelo</b>.</li>
+        <li>Recupera los vectores más cercanos.</li>
+      </ol>
+      <div class="tip"><svg class="ic"><use href="#i-warning"></use></svg><span>Un caption pierde detalles y un embedding de texto no entiende imágenes. Si el usuario busca fotos con texto libre, usa embeddings multimodales.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c3)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-shield"></use></svg><h3>Seguridad multimodal</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Necesidad</th><th>Usa</th></tr></thead>
+        <tbody>
+          <tr><td>Moderar imagen subida por el usuario sin pasar por un LLM</td><td>API de <strong>Content Safety</strong></td></tr>
+          <tr><td>Política visual propia con pocos ejemplos</td><td><strong>Custom categories (rapid)</strong> <span class="tag preview">preview</span></td></tr>
+          <tr><td>Instrucciones escondidas en una imagen/documento</td><td><strong>Prompt Shields indirecto</strong></td></tr>
+          <tr><td>Bloquear contenido en una imagen generada</td><td><strong>Filtro de salida</strong> del despliegue</td></tr>
+        </tbody>
+      </table>
+      <div class="tip"><svg class="ic"><use href="#i-info"></use></svg><span>En imágenes, la guía muestra severidades numéricas por defecto 0/2/4/6 para safe/low/medium/high en la API de Content Safety.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c3)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-lightbulb"></use></svg><h3>Señales rápidas de escenario</h3></div>
+    <div class="bd">
+      <ul>
+        <li>“Varias regiones de la imagen + ubicación” ⇒ <b>denseCaptions</b>.</li>
+        <li>“Objeto + ubicación aproximada” ⇒ <b>objects</b>.</li>
+        <li>“Personas sin identificar” ⇒ <b>people</b>.</li>
+        <li>“La imagen ya recortada” ⇒ smartCrops no basta; devuelve coordenadas.</li>
+        <li>“Reglas visuales cambiantes + sin dataset” ⇒ <b>multimodal con prompt</b>.</li>
+        <li>“PDF multipágina asíncrono” ⇒ <b>Document Intelligence Read/Layout</b>, no Image Analysis Read.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<!-- ====================== domain 4 deep ====================== -->
+<div class="strip" id="d4-deep">
+  <svg class="ic ic-l"><use href="#i-text"></use></svg>
+  <h2>Dominio 4 · Language, Translator y Speech — referencia profunda</h2>
+  <span class="hint">10–15% · analiza qué entra, qué sale y si el procesamiento es live, síncrono o batch</span>
+</div>
+
+<div class="grid g3">
+  <section class="card" style="--tone:var(--c4)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-text"></use></svg><h3>Azure Language: función exacta</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Función</th><th>Qué entrega / cuándo</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Sentiment + opinion mining</strong></td><td>Sentimiento general y por aspecto; útil para reseñas con múltiples características.</td></tr>
+          <tr><td><strong>Key phrases</strong></td><td>Términos principales; no sentimiento ni tipos.</td></tr>
+          <tr><td><strong>NER</strong></td><td>Entidades tipadas: persona, lugar, fecha, organización…</td></tr>
+          <tr><td><strong>PII</strong></td><td>Detecta/redacta datos personales; admite filtrar categorías; <code>redacted_text</code>.</td></tr>
+          <tr><td><strong>Language detection</strong></td><td>Idioma + confianza para enrutar/filtrar.</td></tr>
+          <tr><td><strong>Extractive summary</strong></td><td>Frases textuales + posición + importancia; auditable.</td></tr>
+          <tr><td><strong>Abstractive summary</strong></td><td>Reformula con frases nuevas; más legible, menos trazable.</td></tr>
+          <tr><td><strong>CLU</strong></td><td>Intenciones + entidades personalizadas con ejemplos etiquetados.</td></tr>
+          <tr><td><strong>Question answering</strong></td><td>Devuelve una respuesta exacta aprobada; no la reformula un LLM.</td></tr>
+        </tbody>
+      </table>
+      <div class="tip"><svg class="ic"><use href="#i-scales"></use></svg><span><b>NER</b> = “¿qué cosas aparecen?”. <b>CLU</b> = “¿qué quiere hacer el usuario y con qué datos?”. <b>Question answering</b> = “devuelve exactamente la respuesta aprobada”.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c4)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-branch"></use></svg><h3>CLU vs LLM vs Question Answering</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Escenario</th><th>Mejor ajuste</th></tr></thead>
+        <tbody>
+          <tr><td>Pocas intenciones fijas + ejemplos etiquetados + baja latencia/costo</td><td><strong>CLU</strong></td></tr>
+          <tr><td>Intenciones abiertas, sin dataset o requiere razonamiento</td><td><strong>LLM</strong></td></tr>
+          <tr><td>Respuesta legal/política exacta y aprobada</td><td><strong>Question answering</strong></td></tr>
+          <tr><td>Enrutar entre CLU y question answering</td><td><strong>Orchestration workflow</strong></td></tr>
+        </tbody>
+      </table>
+      <p class="lede">CLU define intenciones, entidades y ejemplos etiquetados; una intención <code>None</code> captura mensajes fuera del dominio.</p>
+      <div class="tip"><svg class="ic"><use href="#i-chart"></use></svg><span>Para evaluar CLU: precisión, recall y F1 por intención/entidad. La calidad y variedad de ejemplos manda.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c4)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-translate"></use></svg><h3>Translator: no mezcles operaciones</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Operación</th><th>Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Translate</strong></td><td>Traduce texto; puede usar diccionario dinámico.</td></tr>
+          <tr><td><strong>Transliterate</strong></td><td>Cambia de alfabeto/escritura sin traducir significado.</td></tr>
+          <tr><td><strong>Detect</strong></td><td>Detecta idioma dentro del flujo de traducción.</td></tr>
+          <tr><td><strong>Dictionary lookup</strong></td><td>Traducciones alternativas + categoría gramatical.</td></tr>
+          <tr><td><strong>Dictionary examples</strong></td><td>Ejemplos de uso en contexto.</td></tr>
+          <tr><td><strong>Document Translation</strong></td><td>Archivos completos en Blob, preserva formato; glosario fija términos.</td></tr>
+          <tr><td><strong>Custom Translator</strong></td><td>Entrena con corpus paralelo humano; no aplica sin él.</td></tr>
+        </tbody>
+      </table>
+      <div class="tip"><svg class="ic"><use href="#i-lock"></use></svg><span>Document Translation: preferir identidad administrada + rol sobre Storage, no claves ni SAS de larga duración. Un glosario es más simple que entrenar si solo necesitas fijar algunos términos.</span></div>
+    </div>
+  </section>
+</div>
+
+<div class="grid g3">
+  <section class="card" style="--tone:var(--c4)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-mic"></use></svg><h3>Speech-to-text: tres modos</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Modo</th><th>Cuándo</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Real time</strong></td><td>Audio en vivo; resultados parciales y finales.</td></tr>
+          <tr><td><strong>Fast transcription</strong></td><td>Un archivo, síncrono, resultado ahora.</td></tr>
+          <tr><td><strong>Batch transcription</strong></td><td>Gran volumen, asíncrono desde Blob; admite diarización.</td></tr>
+        </tbody>
+      </table>
+      <ul class="small">
+        <li><b>Diarization:</b> quién habló y cuándo —“speaker 1/2”—; no identifica a la persona.</li>
+        <li><b>Phrase list:</b> pocos términos, efecto inmediato, solo reconocimiento.</li>
+        <li><b>Custom Speech:</b> mucho vocabulario, acentos o ruido; admite texto, pronunciación y audio+transcripción.</li>
+      </ul>
+      <div class="formula">WER = (sustituciones + eliminaciones + inserciones) / palabras de referencia</div>
+      <table class="compact">
+        <tbody>
+          <tr><td><strong>Sustitución</strong></td><td>Vocabulario desconocido ⇒ añade nombres/jerga.</td></tr>
+          <tr><td><strong>Inserción</strong></td><td>Voces de fondo ⇒ añade audio con fondo.</td></tr>
+          <tr><td><strong>Eliminación</strong></td><td>Hablantes superpuestos ⇒ añade audio superpuesto.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c4)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-speaker"></use></svg><h3>Text-to-speech y traducción de voz</h3></div>
+    <div class="bd">
+      <h4><svg class="ic ic-s"><use href="#i-code"></use></svg> SSML</h4>
+      <ul class="small">
+        <li><code>phoneme</code>: pronunciación fonética.</li>
+        <li><code>sub</code>: sustituye lo que se lee.</li>
+        <li><code>prosody</code> + pausas: velocidad, tono y silencios.</li>
+        <li>Léxico personalizado: reutiliza reglas de pronunciación.</li>
+      </ul>
+      <p class="lede"><b>Speech translation</b> reconoce audio y traduce en un solo servicio, en tiempo real.</p>
+      <ul class="small">
+        <li>Origen: locale completo, p. ej. <code>es-ES</code>.</li>
+        <li>Destino: código corto, p. ej. <code>en</code>, <code>pt</code>.</li>
+        <li>Para obtener audio hablado de la traducción, configura una voz de síntesis.</li>
+      </ul>
+      <div class="tip"><svg class="ic"><use href="#i-warning"></use></svg><span><b>Phrase list</b> mejora reconocimiento. <b>SSML</b> mejora pronunciación al sintetizar. Son direcciones opuestas.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c4)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-chat"></use></svg><h3>Voice Live / audio en tiempo real</h3></div>
+    <div class="bd">
+      <ul class="small">
+        <li>Modelo de audio en tiempo real o <b>Voice Live</b> para conversación natural de baja latencia.</li>
+        <li>Turn detection con semantic VAD; variante multilingüe para varios idiomas.</li>
+        <li><b>Barge-in:</b> el usuario puede interrumpir mientras el asistente habla.</li>
+        <li>Cancelación de eco evita recapturar la salida del altavoz; noise suppression limpia la entrada.</li>
+        <li><b>WebRTC</b> suele ser la opción de cliente por menor latencia; <b>WebSocket</b> para servidor-a-servidor.</li>
+      </ul>
+      <div class="tip"><svg class="ic"><use href="#i-info"></use></svg><span>Configurar modalidades de <b>texto + audio</b> permite recibir eventos de texto además del audio.</span></div>
+    </div>
+  </section>
+</div>
+
+<!-- ====================== domain 5 deep ====================== -->
+<div class="strip" id="d5-deep">
+  <svg class="ic ic-l"><use href="#i-search"></use></svg>
+  <h2>Dominio 5 · RAG, Azure AI Search y extracción — referencia profunda</h2>
+  <span class="hint">10–15% · ingesta, embeddings, chunking, búsqueda, seguridad y documentos</span>
+</div>
+
+<div class="grid g3">
+  <section class="card" style="--tone:var(--c5)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-route"></use></svg><h3>RAG en dos fases</h3></div>
+    <div class="bd">
+      <h4><svg class="ic ic-s"><use href="#i-database"></use></svg> Ingesta — antes de preguntar</h4>
+      <p class="lede"><b>extraer → dividir → vectorizar → indexar</b></p>
+      <h4><svg class="ic ic-s"><use href="#i-search"></use></svg> Consulta — cada pregunta</h4>
+      <p class="lede"><b>vectorizar pregunta → buscar → reordenar → añadir mejores fragmentos → modelo → respuesta con citas</b></p>
+      <div class="tip"><svg class="ic"><use href="#i-lightbulb"></use></svg><span>Cuando algo falla, ubica el síntoma en el paso correcto: códigos exactos = recuperación; tablas cortadas = extracción/chunking; relevancia destruida tras cambiar embeddings = vectorización.</span></div>
+      <div class="tip"><svg class="ic"><use href="#i-scales"></use></svg><span>Evalúa por separado <b>recuperación</b> —¿llegó el fragmento correcto?— y <b>generación</b> —¿la respuesta usa el contexto y responde?—.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c5)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-brain"></use></svg><h3>Embeddings: compatibilidad y dimensiones</h3></div>
+    <div class="bd">
+      <ul class="small">
+        <li>Usa <b>el mismo modelo y la misma dimensión</b> al indexar y al consultar. Cambiar de modelo obliga a regenerar vectores.</li>
+        <li>Las dimensiones de un campo vectorial se fijan al crearlo; para cambiarlas, crea un campo nuevo y reindexa.</li>
+        <li>La guía cita por defecto <b>1,536</b> dimensiones para <code>text-embedding-3-small</code> y <b>3,072</b> para <code>-large</code>.</li>
+        <li><code>text-embedding-3</code> permite reducir dimensiones para ahorrar almacenamiento.</li>
+        <li>Compresión escalar/binaria + <b>oversampling + rescoring</b> reduce almacenamiento sin cambiar de modelo.</li>
+      </ul>
+      <h4><svg class="ic ic-s"><use href="#i-gauge"></use></svg> HNSW vs exhaustivo</h4>
+      <table class="compact">
+        <tbody>
+          <tr><td><strong>HNSW</strong></td><td>Aproximado, muy rápido; equilibra precisión, latencia y memoria.</td></tr>
+          <tr><td><strong>KNN exhaustivo</strong></td><td>Compara con todos; exacto, más lento.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c5)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-layers"></use></svg><h3>AI Search: objetos que forman el pipeline</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Pieza</th><th>Qué es</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Data source</strong></td><td>Conexión al origen.</td></tr>
+          <tr><td><strong>Skillset</strong></td><td>Cadena de skills de enriquecimiento.</td></tr>
+          <tr><td><strong>Indexer</strong></td><td>Ejecuta el pipeline; incremental y programable por intervalo.</td></tr>
+          <tr><td><strong>Index</strong></td><td>Esquema de campos y atributos.</td></tr>
+          <tr><td><strong>Knowledge store</strong></td><td>Proyecta contenido enriquecido a Azure Storage.</td></tr>
+          <tr><td><strong>Index projections</strong></td><td>Indexa cada fragmento como documento hijo del original.</td></tr>
+          <tr><td><strong>Synonym map</strong></td><td>Amplía términos de búsqueda de texto.</td></tr>
+          <tr><td><strong>Scoring profile</strong></td><td>Reordena resultados por frescura/campo/distancia.</td></tr>
+          <tr><td><strong>Semantic configuration</strong></td><td>Define campos que usa el semantic ranker.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<div class="grid g3">
+  <section class="card" style="--tone:var(--c5)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-database"></use></svg><h3>Atributos de campos del índice</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Atributo</th><th>Habilita</th></tr></thead>
+        <tbody>
+          <tr><td><code>key</code></td><td>Identificador único; uno por índice, tipo texto.</td></tr>
+          <tr><td><code>searchable</code></td><td>Búsqueda de texto completo.</td></tr>
+          <tr><td><code>filterable</code></td><td><code>$filter</code>.</td></tr>
+          <tr><td><code>sortable</code></td><td><code>$orderby</code>.</td></tr>
+          <tr><td><code>facetable</code></td><td>Conteos por categoría.</td></tr>
+          <tr><td><code>retrievable</code></td><td>Que el campo se devuelva en el resultado.</td></tr>
+        </tbody>
+      </table>
+      <div class="tip"><svg class="ic"><use href="#i-warning"></use></svg><span>Cambiar atributos de un campo existente suele exigir reconstruir el índice. Diseña el esquema pensando en cómo se consultará.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c5)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-function"></use></svg><h3>Skillsets y skills que salen en preguntas</h3></div>
+    <div class="bd">
+      <ul class="small">
+        <li>Mínimo del skillset: <code>name</code>, <code>description</code> y <code>skills</code>.</li>
+        <li>Opcionales: <code>cognitiveServices</code>, <code>knowledgeStore</code>, <code>encryptionKey</code>.</li>
+        <li>Cada skill define <code>@odata.type</code>, <code>context</code>, <code>inputs</code> y <code>outputs</code>.</li>
+        <li><code>fieldMappings</code> copia campos del origen; <code>outputFieldMappings</code> copia nodos enriquecidos.</li>
+      </ul>
+      <table class="compact">
+        <thead><tr><th>Skill</th><th>Cuándo</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Document Extraction</strong></td><td>Texto plano e imágenes embebidas, sin estructura.</td></tr>
+          <tr><td><strong>OCR</strong></td><td>Texto dentro de imágenes.</td></tr>
+          <tr><td><strong>Document Layout</strong></td><td>Markdown + encabezados/tablas + fragmentación por estructura + página/región.</td></tr>
+          <tr><td><strong>Content Understanding skill</strong></td><td>Contenido variado/multimodal. <span class="tag verify">verificar</span></td></tr>
+          <tr><td><strong>Text Split</strong></td><td>Fragmentos de tamaño fijo con overlap.</td></tr>
+          <tr><td><strong>Image Verbalization</strong></td><td>Describe imágenes en texto para buscarlas.</td></tr>
+          <tr><td><strong>Embedding skill</strong></td><td>Genera vectores para búsqueda vectorial.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c5)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-code"></use></svg><h3>WebApiSkill: contrato obligatorio</h3></div>
+    <div class="bd">
+      <pre class="codebox">Entrada:
+{"values":[
+  {"recordId":"a1","data":{"text":"..."}}
+]}
+
+Salida:
+{"values":[
+  {"recordId":"a1","data":{...},
+   "errors":null,"warnings":null}
+]}</pre>
+      <ul class="small">
+        <li>La salida usa el <b>mismo <code>recordId</code></b>.</li>
+        <li>Parámetros típicos: <code>uri</code>, <code>httpMethod=POST</code>, <code>timeout</code>, <code>batchSize</code>, <code>degreeOfParallelism</code>.</li>
+        <li>API propia/Azure Function ⇒ <code>WebApiSkill</code>; modelo de Azure ML ⇒ <code>AmlSkill</code>; condicional ⇒ <code>ConditionalSkill</code>.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<div class="grid g3">
+  <section class="card" style="--tone:var(--c5)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-document"></use></svg><h3>Chunking e indexación automática</h3></div>
+    <div class="bd">
+      <h4><svg class="ic ic-s"><use href="#i-branch"></use></svg> Chunking</h4>
+      <ul class="small">
+        <li>Texto continuo ⇒ tamaño fijo + solapamiento.</li>
+        <li>Manuales, políticas, contratos ⇒ extraer a Markdown y dividir por encabezados; overlap moderado en secciones largas.</li>
+        <li>Contenido sin estructura formal pero con temas claros ⇒ división semántica.</li>
+        <li>Fragmentos gigantes diluyen el embedding; fragmentos diminutos pierden contexto. Subir <code>top</code> no arregla un corte malo.</li>
+      </ul>
+      <h4><svg class="ic ic-s"><use href="#i-clock"></use></svg> Indexador</h4>
+      <ul class="small">
+        <li>Procesa solo lo nuevo/modificado y se programa por <b>intervalo de tiempo</b>, no por cantidad.</li>
+        <li>Eliminaciones: configura política de detección; con soft delete, la retención debe ser <b>mayor</b> que el intervalo del indexador.</li>
+        <li>Vectorización integrada: el <b>vectorizer</b> del índice puede vectorizar también la consulta de texto; la app no llama al modelo de embeddings.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c5)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-search"></use></svg><h3>Buscar y reordenar</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Método</th><th>Fortaleza / límite</th></tr></thead>
+        <tbody>
+          <tr><td><strong>BM25 texto</strong></td><td>Códigos/nombres exactos; no entiende conceptos.</td></tr>
+          <tr><td><strong>Vectorial</strong></td><td>Significado/sinónimos; puede fallar con códigos raros.</td></tr>
+          <tr><td><strong>Híbrida</strong></td><td>Texto + vectorial; fusiona con RRF.</td></tr>
+          <tr><td><strong>Semantic ranker</strong></td><td>Reordena candidatos; <b>no recupera</b> un documento ausente.</td></tr>
+          <tr><td><strong>$filter</strong></td><td>Excluye por metadatos; no mejora relevancia.</td></tr>
+          <tr><td><strong>Scoring profile</strong></td><td>Reordena coincidencias existentes; no excluye.</td></tr>
+          <tr><td><strong>Synonym map</strong></td><td>Amplía términos de texto; no actúa sobre búsqueda vectorial.</td></tr>
+        </tbody>
+      </table>
+      <div class="tip"><svg class="ic"><use href="#i-check"></use></svg><span><em>Mejor combinación RAG según la guía:</em> <b>búsqueda híbrida + semantic ranker</b>.</span></div>
+      <div class="tip"><svg class="ic"><use href="#i-warning"></use></svg><span><code>top</code> o <code>k</code> = cantidad de resultados. No lo confundas con <code>top_p</code> del modelo.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c5)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-code"></use></svg><h3>queryType y sintaxis de consulta</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Valor</th><th>Qué habilita</th></tr></thead>
+        <tbody>
+          <tr><td><code>simple</code></td><td>Operadores básicos; valor por defecto.</td></tr>
+          <tr><td><code>full</code></td><td>Lucene: comodines, fuzzy, regex y búsqueda por campo.</td></tr>
+          <tr><td><code>semantic</code></td><td>Activa reordenamiento semántico con la configuración correspondiente.</td></tr>
+        </tbody>
+      </table>
+      <ul class="small">
+        <li>No existen <code>wildcard</code> ni <code>extended</code> como valores de <code>queryType</code>.</li>
+        <li>Parámetros frecuentes: <code>search</code>, <code>searchFields</code>, <code>select</code>, <code>filter</code>, <code>orderby</code>, <code>top</code>, <code>facets</code>, <code>highlight</code>, <code>searchMode</code>, <code>scoringProfile</code>.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<div class="grid g3">
+  <section class="card" style="--tone:var(--c5)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-lock"></use></svg><h3>Security trimming por documento</h3></div>
+    <div class="bd">
+      <ol style="padding-left:22px;font-size:18px;line-height:1.38">
+        <li>Cada fragmento guarda un campo <b>filterable</b> con grupos autorizados.</li>
+        <li>La aplicación valida el token y obtiene los grupos <b>en el servidor</b>.</li>
+        <li>La consulta aplica el filtro antes de que los fragmentos lleguen al modelo.</li>
+      </ol>
+      <div class="tip"><svg class="ic"><use href="#i-warning"></use></svg><span>Nunca confíes en grupos enviados por el navegador. Un prompt “no reveles documentos ajenos” es probabilístico; un índice por usuario no escala.</span></div>
+      <h4><svg class="ic ic-s"><use href="#i-layers"></use></svg> Escala del servicio</h4>
+      <ul class="small">
+        <li><b>Réplicas</b> ⇒ más QPS y alta disponibilidad, no más almacenamiento.</li>
+        <li><b>Particiones</b> ⇒ más almacenamiento y velocidad de indexación.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c5)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-document"></use></svg><h3>Document Intelligence: elegir modelo</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Necesidad</th><th>Modelo</th></tr></thead>
+        <tbody>
+          <tr><td>Solo texto</td><td><code>prebuilt-read</code></td></tr>
+          <tr><td>Texto + estructura + tablas</td><td><code>prebuilt-layout</code></td></tr>
+          <tr><td>Campos conocidos de facturas/recibos/ID/tax…</td><td>Modelo <strong>prebuilt</strong> del tipo</td></tr>
+          <tr><td>Campo extra con nombre propio, sin entrenar</td><td><strong>queryFields</strong></td></tr>
+          <tr><td>Pares clave-valor tal como aparecen</td><td><strong>keyValuePairs</strong> sobre Layout</td></tr>
+          <tr><td>Formulario propio, diseño fijo</td><td><strong>Custom template</strong></td></tr>
+          <tr><td>Formulario propio, diseño variable</td><td><strong>Custom neural</strong></td></tr>
+          <tr><td>Varios modelos propios bajo un ID</td><td><strong>Composed model</strong></td></tr>
+          <tr><td>Identificar tipo de documento</td><td><strong>Custom classification</strong></td></tr>
+          <tr><td>PDF escaneado → PDF con texto</td><td><strong>prebuilt-read + output=pdf</strong></td></tr>
+        </tbody>
+      </table>
+      <div class="tip"><svg class="ic"><use href="#i-warning"></use></svg><span><b>General Document</b> (<code>prebuilt-document</code>) está deprecado en v4.0; sus capacidades se obtienen con Layout + <code>keyValuePairs</code>.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c5)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-scan"></use></svg><h3>Document Intelligence: detalles finos</h3></div>
+    <div class="bd">
+      <ul class="small">
+        <li>Read admite PDF, JPEG/PNG/BMP/TIFF/HEIF, Word, Excel, PowerPoint y HTML. La guía indica que no admite TXT, JSON ni XML.</li>
+        <li>Cada campo extraído puede traer confianza; define un umbral y envía solo lo dudoso a revisión humana.</li>
+        <li><code>queryFields</code> devuelve el campo con el nombre que tú defines aunque la etiqueta visual varíe.</li>
+        <li><code>keyValuePairs</code> conserva las etiquetas tal como aparecen en el documento.</li>
+        <li>Add-ons citados: query fields, key-value pairs, códigos de barras, fórmulas, estilo de fuente y alta resolución <span class="tag verify">verificar compatibilidad</span>.</li>
+      </ul>
+      <div class="tip"><svg class="ic"><use href="#i-info"></use></svg><span>Una confianza alta no equivale automáticamente a exactitud. Calibra el umbral con documentos validados.</span></div>
+    </div>
+  </section>
+</div>
+
+<div class="grid g3">
+  <section class="card" style="--tone:var(--c5)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-warning"></use></svg><h3>Diagnóstico rápido de RAG</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Síntoma</th><th>Corrección</th></tr></thead>
+        <tbody>
+          <tr><td>Faltan códigos exactos</td><td><strong>Búsqueda híbrida</strong></td></tr>
+          <tr><td>Resultados relevantes, orden malo</td><td><strong>Semantic ranker</strong></td></tr>
+          <tr><td>Tablas/procedimientos partidos</td><td><strong>Layout + Markdown + chunk por encabezados</strong></td></tr>
+          <tr><td>Resultados irrelevantes tras cambiar embeddings</td><td><strong>Mismo modelo/dimensión + reindexar</strong></td></tr>
+          <tr><td>Versiones antiguas siguen apareciendo</td><td><strong>$filter</strong> por metadatos</td></tr>
+          <tr><td>Usuario ve documentos ajenos</td><td><strong>Security trimming</strong></td></tr>
+          <tr><td>Documentos borrados siguen en índice</td><td><strong>Deletion detection + soft delete suficiente</strong></td></tr>
+          <tr><td>“auto” no encuentra “automóvil”</td><td><strong>Synonym map</strong></td></tr>
+          <tr><td>Respuestas viejas o sin citas</td><td><strong>Recuperar + añadir fragmentos y metadatos al prompt</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c5)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-brain"></use></svg><h3>Recuperación agéntica y Foundry IQ</h3></div>
+    <div class="bd">
+      <span class="tag preview">preview · verificar</span>
+      <ul class="small" style="margin-top:10px">
+        <li>Una <b>knowledge source</b> define contenido.</li>
+        <li>Una <b>knowledge base</b> agrupa una o varias fuentes.</li>
+        <li>Un modelo puede descomponer una pregunta compuesta en subconsultas, ejecutarlas en paralelo y devolver resultados fundamentados con referencias.</li>
+        <li><b>Foundry IQ</b> es la capa administrada reutilizable entre agentes y se conecta por MCP.</li>
+      </ul>
+      <div class="tip"><svg class="ic"><use href="#i-info"></use></svg><span>No confundas Foundry IQ con el <b>knowledge store</b> de AI Search: este último es la proyección del contenido enriquecido a Azure Storage.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c5)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-route"></use></svg><h3>Combinaciones de servicios típicas</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Escenario</th><th>Combinación</th></tr></thead>
+        <tbody>
+          <tr><td>PDF escaneados con tablas</td><td>Document Layout / Content Understanding → Markdown → vectores</td></tr>
+          <tr><td>Video o audio</td><td>Content Understanding, o Speech batch → indexar texto</td></tr>
+          <tr><td>Manuales con diagramas</td><td>Layout + image verbalization o embeddings multimodales</td></tr>
+          <tr><td>Documentos multilingües</td><td>Document Translation previo, o embeddings multilingües</td></tr>
+          <tr><td>PII</td><td>Language PII antes de indexar</td></tr>
+          <tr><td>Contenido de usuarios</td><td>Content Safety API</td></tr>
+          <tr><td>Facturas con campos</td><td>Document Intelligence + campos como metadatos del índice</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- ====================== code reference ====================== -->
+<div class="strip" id="code-reference">
+  <svg class="ic ic-l"><use href="#i-code"></use></svg>
+  <h2>Patrones de código que conviene reconocer de memoria</h2>
+  <span class="hint">para preguntas de completar fragmentos; los nombres exactos de SDK pueden cambiar</span>
+</div>
+
+<div class="grid g3">
+  <section class="card" style="--tone:var(--c6)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-lock"></use></svg><h3>Autenticación: mira la clase</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Cliente</th><th>Entra ID</th></tr></thead>
+        <tbody>
+          <tr><td>SDK <code>azure-*</code></td><td><code>credential=DefaultAzureCredential()</code></td></tr>
+          <tr><td><code>AzureOpenAI(...)</code></td><td><code>azure_ad_token_provider=token_provider</code></td></tr>
+          <tr><td><code>OpenAI(base_url=.../openai/v1/)</code></td><td><code>api_key=token_provider</code></td></tr>
+          <tr><td><code>project.get_openai_client()</code></td><td>Ya devuelve cliente autenticado.</td></tr>
+        </tbody>
+      </table>
+      <pre class="codebox">credential = DefaultAzureCredential()
+
+project = AIProjectClient(
+    endpoint=project_endpoint,
+    credential=credential)
+
+openai = project.get_openai_client()</pre>
+      <div class="tip"><svg class="ic"><use href="#i-lightbulb"></use></svg><span>En todos los casos, <code>model=</code> recibe el <b>nombre del despliegue</b>, no el nombre base del modelo.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c6)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-function"></use></svg><h3>Function calling: líneas críticas</h3></div>
+    <div class="bd">
+      <pre class="codebox">r = client.chat.completions.create(
+    model='mi-despliegue',
+    messages=messages,
+    tools=tools)
+
+msg = r.choices[0].message
+messages.append(msg)
+
+for call in msg.tool_calls:
+    args = json.loads(call.function.arguments)
+    result = mi_funcion(**args)
+    messages.append({
+      'role':'tool',
+      'tool_call_id': call.id,
+      'content': json.dumps(result)
+    })
+
+final = client.chat.completions.create(
+    model='mi-despliegue',
+    messages=messages,
+    tools=tools)</pre>
+      <div class="tip"><svg class="ic"><use href="#i-warning"></use></svg><span>La marca que más se evalúa es el <b>mismo <code>tool_call_id</code></b> al devolver el resultado.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c6)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-code"></use></svg><h3>Structured output estricto</h3></div>
+    <div class="bd">
+      <pre class="codebox">response_format={
+  'type':'json_schema',
+  'json_schema':{
+    'name':'reporte',
+    'strict': True,
+    'schema':{
+      'type':'object',
+      'properties':{
+        'severidad':{
+          'type':'string',
+          'enum':['leve','moderada','grave']
+        }
+      },
+      'required':['severidad'],
+      'additionalProperties': False
+    }
+  }
+}</pre>
+      <p class="lede">Reconoce <code>type='json_schema'</code> + <code>strict=True</code> + required + <code>additionalProperties=False</code>.</p>
+    </div>
+  </section>
+</div>
+
+<div class="grid g3">
+  <section class="card" style="--tone:var(--c6)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-bot"></use></svg><h3>Agente versionado: SDK 2.x</h3></div>
+    <div class="bd">
+      <pre class="codebox">agent = project.agents.create_version(
+  agent_name='analista',
+  definition=PromptAgentDefinition(
+    model='mi-despliegue',
+    instructions='...',
+    tools=[CodeInterpreterTool()]))
+
+openai = project.get_openai_client()
+conv = openai.conversations.create()
+
+resp = openai.responses.create(
+  conversation=conv.id,
+  input='...',
+  extra_body={
+    'agent_reference':{
+      'name':agent.name,
+      'type':'agent_reference'
+    }})</pre>
+      <div class="tip"><svg class="ic"><use href="#i-info"></use></svg><span>La guía advierte que el SDK 1.x usaba <code>create_agent</code>, threads y runs; confirma versión instalada si la pregunta mezcla APIs.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c6)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-search"></use></svg><h3>AI Search: híbrida + semantic + seguridad</h3></div>
+    <div class="bd">
+      <pre class="codebox">resultados = search_client.search(
+  search_text=consulta,
+  vector_queries=[
+    VectorizableTextQuery(
+      text=consulta,
+      k_nearest_neighbors=50,
+      fields='contenido_vector')
+  ],
+  query_type='semantic',
+  semantic_configuration_name='config-semantica',
+  filter="grupos/any(...)",
+  select=['id','contenido'],
+  top=5)</pre>
+      <ul class="small">
+        <li><code>VectorizableTextQuery</code>: el servicio vectoriza texto con el vectorizer del índice.</li>
+        <li><code>VectorizedQuery</code>: ya envías un vector calculado.</li>
+        <li>El filtro actúa <b>antes</b> de que el contenido llegue al LLM.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c6)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-document"></use></svg><h3>Document Intelligence: patrones</h3></div>
+    <div class="bd">
+      <pre class="codebox">poller = client.begin_analyze_document(
+  'prebuilt-invoice',
+  AnalyzeDocumentRequest(url_source=url),
+  features=[DocumentAnalysisFeature.QUERY_FIELDS],
+  query_fields=['CentroDeCosto'])
+
+resultado = poller.result()
+campos = resultado.documents[0].fields</pre>
+      <ul class="small">
+        <li>Layout + pares: <code>prebuilt-layout</code> + <code>KEY_VALUE_PAIRS</code>.</li>
+        <li>Solo texto: <code>prebuilt-read</code>.</li>
+        <li>PDF con texto incrustado: <code>prebuilt-read</code> + <code>output=pdf</code>.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<div class="grid g3">
+  <section class="card" style="--tone:var(--c6)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-shield"></use></svg><h3>Content Safety: umbral en código</h3></div>
+    <div class="bd">
+      <pre class="codebox">r = cs.analyze_image(
+  AnalyzeImageOptions(
+    image=ImageData(content=bytes_foto)))
+
+UMBRAL = 4  # medium
+bloquear = any(
+  c.severity is not None and
+  c.severity &gt;= UMBRAL
+  for c in r.categories_analysis)</pre>
+      <p class="lede">Para Prompt Shields la guía muestra una operación REST distinta con <code>userPrompt</code> para ataque directo y <code>documents</code> para ataque indirecto.</p>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c6)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-video"></use></svg><h3>Sora: reconocer el patrón</h3></div>
+    <div class="bd">
+      <pre class="codebox">video = client.videos.create(
+  model='sora-2', prompt='...')
+
+while video.status not in [
+  'completed','failed','cancelled']:
+    video = client.videos.retrieve(video.id)
+
+if video.status == 'completed':
+    content = client.videos.download_content(
+      video.id, variant='video')</pre>
+      <span class="tag preview">preview · verificar</span>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c6)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-chart"></use></svg><h3>Tracing con Application Insights</h3></div>
+    <div class="bd">
+      <pre class="codebox">from azure.monitor.opentelemetry import \
+    configure_azure_monitor
+
+conexion = project.telemetry.\
+  get_application_insights_connection_string()
+
+configure_azure_monitor(
+  connection_string=conexion)</pre>
+      <div class="tip"><svg class="ic"><use href="#i-warning"></use></svg><span>El método exacto que expone el proyecto se marca <span class="tag verify">verificar</span>. Conceptualmente: OpenTelemetry exporta las trazas a Azure Monitor / Application Insights.</span></div>
+    </div>
+  </section>
+</div>
+
+<!-- ====================== decision engine ====================== -->
+<div class="strip" id="decision-engine">
+  <svg class="ic ic-l"><use href="#i-target"></use></svg>
+  <h2>Mega tabla: si el requisito dice X → piensa primero en Y</h2>
+  <span class="hint">motor de decisión para eliminar distractores antes de mirar detalles</span>
+</div>
+
+<div class="grid g3">
+  <section class="card" style="--tone:var(--c1)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-settings"></use></svg><h3>Arquitectura, coste, identidad y red</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Si el escenario enfatiza…</th><th>Piensa primero en…</th><th>Descarta / recuerda</th></tr></thead>
+        <tbody>
+          <tr><td>Tiempo real, carga variable, pago por uso</td><td><strong>Standard</strong></td><td>Puede haber 429 en picos.</td></tr>
+          <tr><td>Volumen masivo, sin urgencia, ≤24 h</td><td><strong>Batch</strong></td><td>Asíncrono y más económico.</td></tr>
+          <tr><td>Carga alta y sostenida + latencia predecible</td><td><strong>Provisioned / PTU</strong></td><td>Reserva capacidad; no es la opción para una carga nocturna esporádica.</td></tr>
+          <tr><td>Datos no pueden salir de UE/EE. UU.</td><td><strong>Data Zone</strong></td><td>Global puede procesar fuera de la zona.</td></tr>
+          <tr><td>Datos deben permanecer en una sola región</td><td><strong>Regional</strong></td><td>Residencia más estricta que Data Zone.</td></tr>
+          <tr><td>Mezcla de consultas simples y complejas sin lógica de routing</td><td><strong>Model router</strong></td><td>Un endpoint decide modelo pequeño/grande.</td></tr>
+          <tr><td>Prefijo largo e idéntico repetido</td><td><strong>Prompt caching</strong></td><td>Parte fija primero; variable al final.</td></tr>
+          <tr><td>Sin secretos / sin claves</td><td><strong>Entra ID + Managed Identity</strong></td><td><code>disableLocalAuth</code> obliga a abandonar claves.</td></tr>
+          <tr><td>Mínimo privilegio dentro del proyecto</td><td><strong>Foundry User</strong></td><td>Rol correcto + ámbito más estrecho posible.</td></tr>
+          <tr><td>Solo desde red privada, sin ruta desde Internet</td><td><strong>Private endpoint + public access disabled + Private DNS</strong></td><td>Service endpoint conserva IP pública.</td></tr>
+          <tr><td>Limitar tokens por equipo y atribuir consumo</td><td><strong>API Management</strong></td><td>Bajar TPM del despliegue afecta a todos.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c2)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-bot"></use></svg><h3>Modelos, agentes, herramientas y personalización</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Si el requisito dice…</th><th>Piensa primero en…</th><th>Por qué</th></tr></thead>
+        <tbody>
+          <tr><td>Tu aplicación debe ejecutar lógica propia</td><td><strong>Function calling</strong></td><td>El modelo pide; tu código ejecuta.</td></tr>
+          <tr><td>API REST con especificación, cero código propio</td><td><strong>OpenAPI tool</strong></td><td>Credenciales en conexión del proyecto, no en el prompt.</td></tr>
+          <tr><td>Herramientas ya publicadas por un servidor</td><td><strong>MCP</strong></td><td>Allowlist + aprobación por herramienta = control determinista.</td></tr>
+          <tr><td>Calcular, analizar archivos o hacer gráficos</td><td><strong>Code Interpreter</strong></td><td>File Search recupera texto; no calcula.</td></tr>
+          <tr><td>Subir documentos y consultarlos sin mantener índice</td><td><strong>File Search</strong></td><td>Vector store administrado.</td></tr>
+          <tr><td>Índice propio con filtros y seguridad por documento</td><td><strong>Azure AI Search</strong></td><td>Control de ingesta, filtros y security trimming.</td></tr>
+          <tr><td>Base de conocimiento reutilizada por varios agentes</td><td><strong>Foundry IQ por MCP</strong></td><td>Sin escribir recuperación propia <span class="tag verify">preview/verificar</span>.</td></tr>
+          <tr><td>Principal delega y conserva la respuesta final</td><td><strong>Connected agents</strong></td><td>Especialistas actúan como herramientas.</td></tr>
+          <tr><td>Transferir por completo la conversación</td><td><strong>Handoff</strong></td><td>El agente receptor toma el control.</td></tr>
+          <tr><td>Falta conocimiento o cambia con frecuencia</td><td><strong>RAG</strong></td><td>Añade contexto actual sin reentrenar.</td></tr>
+          <tr><td>Estilo/formato/comportamiento estable</td><td><strong>Fine-tuning</strong></td><td>No es para hechos que cambian.</td></tr>
+          <tr><td>Reglas visuales cambiantes, sin dataset etiquetado</td><td><strong>Modelo multimodal + prompt + structured output</strong></td><td>Minimiza desarrollo y evita entrenar.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c5)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-search"></use></svg><h3>Visión, Language/Speech, RAG y documentos</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Si la pregunta pide…</th><th>Piensa primero en…</th><th>Clave de descarte</th></tr></thead>
+        <tbody>
+          <tr><td>Foto con texto y respuesta síncrona</td><td><strong>Image Analysis · Read</strong></td><td>PDF multipágina va a Document Intelligence.</td></tr>
+          <tr><td>PDF/documentos escaneados multipágina</td><td><strong>Document Intelligence · Read/Layout</strong></td><td>Asíncrono; Layout si importa estructura.</td></tr>
+          <tr><td>PDF escaneado → PDF searchable/copiar texto</td><td><strong>prebuilt-read + <code>output=pdf</code></strong></td><td>Es la salida específica de Read.</td></tr>
+          <tr><td>Esquema propio, multimodal o salida lista para RAG</td><td><strong>Content Understanding</strong></td><td>Document Intelligence gana en documentos conocidos/prebuilt.</td></tr>
+          <tr><td>Contar personas sin biometría</td><td><strong>Image Analysis · people</strong></td><td>Face queda descartado.</td></tr>
+          <tr><td>Presencia/movimiento en video</td><td><strong>Spatial Analysis</strong></td><td>No es Image Analysis de una foto <span class="tag verify">verificar disponibilidad</span>.</td></tr>
+          <tr><td>Pocas intenciones fijas, etiquetadas, baratas y deterministas</td><td><strong>CLU</strong></td><td>LLM gana si son abiertas o no hay etiquetas.</td></tr>
+          <tr><td>Respuesta exacta ya aprobada</td><td><strong>Question answering</strong></td><td>RAG/LLM puede reformular.</td></tr>
+          <tr><td>Un archivo de audio, resultado ahora</td><td><strong>Fast transcription</strong></td><td>Miles de archivos → Batch.</td></tr>
+          <tr><td>Miles de audios + “quién habló”</td><td><strong>Batch transcription + diarización</strong></td><td>Diarización etiqueta hablantes; no los identifica.</td></tr>
+          <tr><td>Pocos términos mal reconocidos, efecto inmediato</td><td><strong>Phrase list</strong></td><td>Mucho vocabulario/acentos/ruido → Custom Speech.</td></tr>
+          <tr><td>Pronunciación en texto a voz</td><td><strong>SSML</strong></td><td>Phrase list es reconocimiento, no síntesis.</td></tr>
+          <tr><td>Códigos exactos + lenguaje natural en Search</td><td><strong>Hybrid search + semantic ranker</strong></td><td>BM25 captura exactos; vector captura significado.</td></tr>
+          <tr><td>Campo extra con nombre propio sin entrenar</td><td><strong>queryFields</strong></td><td><code>keyValuePairs</code> conserva la etiqueta original.</td></tr>
+          <tr><td>Varios modelos custom bajo un único ID</td><td><strong>Composed model</strong></td><td>Clasificar tipo de documento → Custom classification.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- ====================== syntax traps ====================== -->
+<div class="strip" id="syntax-traps">
+  <svg class="ic ic-l"><use href="#i-code"></use></svg>
+  <h2>Trampas de código y sintaxis que cambian una respuesta</h2>
+  <span class="hint">reconoce el patrón; el examen suele cambiar solo un parámetro o un identificador</span>
+</div>
+<div class="grid g2-even">
+  <section class="card" style="--tone:var(--c1)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-lock"></use></svg><h3>Autenticación y nombres que no debes intercambiar</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Cliente / contexto</th><th>Patrón correcto</th><th>Trampa</th></tr></thead>
+        <tbody>
+          <tr><td>SDK <code>azure-*</code></td><td><code>credential=DefaultAzureCredential()</code></td><td>No <code>api_key=</code>.</td></tr>
+          <tr><td><code>AzureOpenAI(...)</code></td><td><code>azure_ad_token_provider=token_provider</code></td><td>El nombre largo va con el parámetro largo.</td></tr>
+          <tr><td><code>OpenAI(base_url=.../openai/v1/)</code></td><td><code>api_key=token_provider</code></td><td>Con Entra ID el proveedor entra por <code>api_key</code>.</td></tr>
+          <tr><td>Foundry SDK</td><td><code>project.get_openai_client()</code></td><td>Ya devuelve cliente autenticado.</td></tr>
+          <tr><td>Cualquier llamada de modelo</td><td><code>model='nombre-del-despliegue'</code></td><td>No el nombre del modelo base.</td></tr>
+          <tr><td>Managed identity de Search → Storage</td><td><code>ResourceId=...</code> + rol de lectura</td><td>No necesitas clave/SAS larga.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c2)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-bot"></use></svg><h3>Chat, tools y structured outputs</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Patrón</th><th>Qué debe aparecer</th><th>Trampa clásica</th></tr></thead>
+        <tbody>
+          <tr><td>Function calling</td><td>Reenviar el mensaje <code>assistant</code> con <code>tool_calls</code></td><td>No saltes ese mensaje.</td></tr>
+          <tr><td>Resultado de tool</td><td><code>role='tool'</code> + mismo <code>tool_call_id</code></td><td>Con llamadas paralelas: un mensaje tool por llamada.</td></tr>
+          <tr><td>Forzar una herramienta</td><td><code>tool_choice=...</code></td><td>Fuerza la llamada; no garantiza un parámetro concreto.</td></tr>
+          <tr><td>Garantizar esquema</td><td>Structured outputs + <code>strict: true</code></td><td>JSON mode solo garantiza JSON válido.</td></tr>
+          <tr><td>Imagen en chat</td><td><code>{'type':'image_url','image_url':{'url':...}}</code></td><td><code>image_url</code> es un objeto anidado.</td></tr>
+          <tr><td>Imagen sin URL pública</td><td><code>data:image/...;base64,...</code></td><td>No necesitas subirla solo para obtener URL.</td></tr>
+          <tr><td>Agente SDK 2.x</td><td><code>create_version(...)</code> + <code>agent_reference</code></td><td>El SDK 1.x usaba agentes/hilos de otra forma <span class="tag verify">verificar versión</span>.</td></tr>
+          <tr><td>MCP</td><td><code>allowed_tools</code> + <code>require_approval</code></td><td>Prompt “confirma antes” no es control determinista.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+<div class="grid">
+  <section class="card" style="--tone:var(--c5)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-search"></use></svg><h3>Search, documentos, Speech y Content Safety</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Zona</th><th>Patrón que debes reconocer</th><th>No confundas</th></tr></thead>
+        <tbody>
+          <tr><td>Semantic ranker</td><td><code>query_type='semantic'</code> + <code>semantic_configuration_name=...</code></td><td>Hacen falta ambos.</td></tr>
+          <tr><td>Consulta vectorial</td><td><code>VectorizableTextQuery</code> = texto que Search vectoriza</td><td><code>VectorizedQuery</code> = vector ya calculado.</td></tr>
+          <tr><td>Lucene</td><td><code>query_type='full'</code></td><td><code>simple</code> es default; <code>wildcard</code>/<code>extended</code> no son valores de <code>queryType</code>.</td></tr>
+          <tr><td>Security trimming</td><td><code>grupos/any(g: search.in(g, '...'))</code></td><td>Los grupos salen del token validado en servidor.</td></tr>
+          <tr><td>Skillset mínimo</td><td><code>name</code> + <code>description</code> + <code>skills</code></td><td><code>knowledgeStore</code>/<code>cognitiveServices</code>/<code>encryptionKey</code> son opcionales.</td></tr>
+          <tr><td>Mappings</td><td><code>fieldMappings</code> = fuente → índice; <code>outputFieldMappings</code> = nodo enriquecido → índice</td><td>No invertirlos.</td></tr>
+          <tr><td>WebApiSkill</td><td><code>values[]</code> con <code>recordId</code> + <code>data</code>; salida con el mismo <code>recordId</code></td><td>Contrato fijo.</td></tr>
+          <tr><td>Indexer</td><td><code>schedule.interval='PT6H'</code></td><td>Se programa por intervalo, no por número de documentos.</td></tr>
+          <tr><td>DI: searchable PDF</td><td><code>prebuilt-read</code> + <code>output=pdf</code></td><td>Layout no genera ese PDF.</td></tr>
+          <tr><td>Speech translation</td><td>Origen = locale completo (<code>es-ES</code>); destino = código corto (<code>en</code>)</td><td>No invertirlos.</td></tr>
+          <tr><td>Content Safety imagen</td><td>Severidad 0/2/4/6; umbral = primer nivel bloqueado</td><td><strong>High es más permisivo</strong>, Low más estricto.</td></tr>
+          <tr><td>Sora 2</td><td><code>create → retrieve → download_content</code></td><td><code>create_and_poll</code> combina los dos primeros <span class="tag verify">preview/verificar</span>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- ====================== symptom index ====================== -->
+<div class="strip" id="symptom-index">
+  <svg class="ic ic-l"><use href="#i-warning"></use></svg>
+  <h2>Índice de síntomas: veo X → sospecho Y → corrijo Z</h2>
+  <span class="hint">troubleshooting directo para preguntas que describen un fallo en lugar de nombrar el servicio</span>
+</div>
+<div class="grid g3">
+  <section class="card" style="--tone:var(--c1)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-gauge"></use></svg><h3>Cuota, red, observabilidad y agentes</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Síntoma</th><th>Sospecha primero</th><th>Corrección / herramienta</th></tr></thead>
+        <tbody>
+          <tr><td>429 aunque el consumo real parece bajo</td><td><code>max_tokens</code> demasiado alto o cuota TPM</td><td>Ajustar <code>max_tokens</code>; luego revisar cuota y Retry-After.</td></tr>
+          <tr><td>Private endpoint funciona en VNet-A pero da 403 desde VNet-B con peering</td><td>DNS privado no vinculado a VNet-B</td><td>Vincular Private DNS Zone o usar DNS forwarder.</td></tr>
+          <tr><td>El nombre resuelve a IP pública con public access disabled</td><td>Resolución DNS incorrecta</td><td>Revisar zona <code>privatelink</code>; no NSG ni cuota.</td></tr>
+          <tr><td>Necesitas saber quién borró/cambió el recurso</td><td>Plano de control</td><td><strong>Activity Log</strong>.</td></tr>
+          <tr><td>Necesitas el paso a paso de una solicitud concreta</td><td>Tracing</td><td><strong>OpenTelemetry + Application Insights</strong>.</td></tr>
+          <tr><td>Quieres evaluar continuamente tráfico real</td><td>Producción</td><td><strong>Production monitoring</strong>.</td></tr>
+          <tr><td>Agente pierde contexto en preguntas de seguimiento</td><td>Nueva conversación por mensaje</td><td>Una conversación por sesión de usuario.</td></tr>
+          <tr><td>Dos usuarios ven contexto mezclado</td><td>Conversación compartida</td><td>Separar conversación por sesión/usuario.</td></tr>
+          <tr><td>Tool correcta pero parámetros equivocados</td><td>Tool Input Accuracy</td><td>Usar evaluadores de agente; revisar esquema/descripcion.</td></tr>
+          <tr><td>Tool adecuada pero la llamada falla técnicamente</td><td>Tool Call Success</td><td>Inspeccionar traza y la ejecución de la herramienta.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c5)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-search"></use></svg><h3>Azure AI Search y RAG</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Síntoma</th><th>Causa probable</th><th>Qué haría</th></tr></thead>
+        <tbody>
+          <tr><td>Faltan códigos exactos como E-4471</td><td>Solo búsqueda vectorial</td><td><strong>Hybrid search</strong> (texto + vector).</td></tr>
+          <tr><td>Resultados relevantes, pero mal ordenados</td><td>Falta reranking</td><td><strong>Semantic ranker</strong>.</td></tr>
+          <tr><td>“auto” no encuentra “automóvil”</td><td>No se amplían términos</td><td><strong>Synonym map</strong>.</td></tr>
+          <tr><td>Aparecen versiones antiguas/reemplazadas</td><td>No hay filtro de vigencia</td><td><code>$filter</code> por <code>is_current eq true</code>.</td></tr>
+          <tr><td>Usuario ve documentos de otros grupos</td><td>No hay security trimming</td><td>Campo filtrable + grupos del token validado en servidor.</td></tr>
+          <tr><td>Documentos borrados siguen apareciendo</td><td>Sin deletion detection o retención demasiado corta</td><td>Soft delete + retención mayor que el intervalo del indexer.</td></tr>
+          <tr><td>Tablas/procedimientos quedan partidos</td><td>Chunking por tamaño fijo</td><td>Layout/Markdown + dividir por encabezados.</td></tr>
+          <tr><td>Resultados se vuelven irrelevantes tras cambiar modelo de embeddings</td><td>Vectores incompatibles</td><td>Mismo modelo + dimensión; nuevo campo y reindexar.</td></tr>
+          <tr><td>Índice no cabe por almacenamiento</td><td>Capacidad de almacenamiento</td><td>Añadir <strong>particiones</strong>.</td></tr>
+          <tr><td>Falta capacidad de consultas / alta disponibilidad</td><td>QPS/HA</td><td>Añadir <strong>réplicas</strong>.</td></tr>
+          <tr><td>Respuesta RAG con datos viejos o sin citas</td><td>No recupera/pasa fragmentos y metadatos</td><td>Consultar índice, añadir contexto + origen al prompt.</td></tr>
+          <tr><td>Groundedness puntúa bajo en evaluación</td><td>No se mapeó el contexto recuperado</td><td>Incluir columna <code>context</code> en el dataset/mapping.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c4)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-eye"></use></svg><h3>Modelos, visión, voz y seguridad</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Síntoma</th><th>Interpretación</th><th>Respuesta probable</th></tr></thead>
+        <tbody>
+          <tr><td>Respuesta cortada; <code>finish_reason='length'</code></td><td>Tope de salida alcanzado</td><td>Aumentar <code>max_tokens</code> / revisar instrucciones de longitud.</td></tr>
+          <tr><td>Modelo de razonamiento “piensa” pero casi no devuelve texto</td><td><code>max_completion_tokens</code> consumido por razonamiento</td><td>Aumentar el límite <span class="tag verify">según modelo</span>.</td></tr>
+          <tr><td>Hay que bloquear desde medium, pero se configuró High</td><td>Se leyó el umbral al revés</td><td>Umbral <strong>Medium</strong>; High es más permisivo.</td></tr>
+          <tr><td>Quiero observar daño sin bloquear todavía</td><td>Necesitas telemetría, no bloqueo</td><td>Acción <strong>Annotate</strong>, no Annotate and block.</td></tr>
+          <tr><td>Instrucción maliciosa escondida en documento/imagen</td><td>Prompt injection indirecta</td><td><strong>Prompt Shields · indirect attack</strong>.</td></tr>
+          <tr><td>Necesito enmascarar PII antes del LLM</td><td>Privacidad, no moderación</td><td><strong>PII de Azure Language</strong>, no Content Safety.</td></tr>
+          <tr><td>30 nombres propios salen mal en STT y el cambio debe ser inmediato</td><td>Pocos términos de vocabulario</td><td><strong>Phrase list</strong>.</td></tr>
+          <tr><td>Mucho vocabulario/acento/ruido causa errores de STT</td><td>Adaptación más amplia</td><td><strong>Custom Speech</strong>.</td></tr>
+          <tr><td>La voz sintética pronuncia mal una marca</td><td>Problema TTS</td><td><strong>SSML</strong> (<code>phoneme</code>, <code>sub</code>, léxico).</td></tr>
+          <tr><td><code>smartCrops</code> devuelve coordenadas pero no una imagen recortada</td><td>Es el comportamiento esperado</td><td>El código de la app realiza el recorte.</td></tr>
+          <tr><td>Necesito noticias/datos públicos actuales con citas</td><td>Conocimiento web</td><td>Web search / Grounding con Bing.</td></tr>
+          <tr><td>Quiero respuesta exacta aprobada, sin reformulación</td><td>LLM no debe redactar</td><td><strong>Question answering</strong>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- ====================== master confusion table ====================== -->
+<div class="strip" id="master-confusions">
+  <svg class="ic ic-l"><use href="#i-warning"></use></svg>
+  <h2>Tabla maestra de confusiones que más castigan en el banco</h2>
+  <span class="hint">si dos opciones parecen válidas, casi siempre la diferencia está aquí</span>
+</div>
+
+<div class="grid g3">
+  <section class="card" style="--tone:var(--c1)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-shield"></use></svg><h3>Seguridad y operación</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Pide</th><th>Usa</th><th>No confundas</th></tr></thead>
+        <tbody>
+          <tr><td>Jailbreak / instrucciones ocultas</td><td>Prompt Shields</td><td>Categorías de daño</td></tr>
+          <tr><td>Violencia/sexual/odio/autolesión</td><td>Content Safety / harm categories</td><td>Prompt Shields</td></tr>
+          <tr><td>Afirmación sin fuente en vivo</td><td>Groundedness detection</td><td>Evaluación offline</td></tr>
+          <tr><td>Término exacto prohibido</td><td>Blocklist</td><td>Prompt</td></tr>
+          <tr><td>Impedir autenticación por clave</td><td>disableLocalAuth</td><td>Key Vault / rotación</td></tr>
+          <tr><td>Solo red privada</td><td>Private endpoint + public disabled</td><td>Service endpoint</td></tr>
+          <tr><td>Quién borró el recurso</td><td>Activity Log</td><td>Tracing</td></tr>
+          <tr><td>Paso a paso de una solicitud</td><td>Tracing</td><td>Activity Log</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c2)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-bot"></use></svg><h3>Modelos, agentes y tools</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Si piensas en…</th><th>Pero pide…</th><th>Usa</th></tr></thead>
+        <tbody>
+          <tr><td>File Search</td><td>Calcular/graficar</td><td>Code Interpreter</td></tr>
+          <tr><td>Code Interpreter</td><td>Recuperar texto</td><td>File Search / AI Search</td></tr>
+          <tr><td>Function calling</td><td>Cero código propio</td><td>Integrada / OpenAPI / MCP</td></tr>
+          <tr><td>Connected agents</td><td>Transferencia total</td><td>Handoff</td></tr>
+          <tr><td>Prompt “confirma”</td><td>Control determinista</td><td>Allowlist + approval</td></tr>
+          <tr><td>RAG</td><td>Estilo/formato estable</td><td>Fine-tuning</td></tr>
+          <tr><td>Fine-tuning</td><td>Hechos cambiantes</td><td>RAG</td></tr>
+          <tr><td>JSON mode</td><td>Esquema garantizado</td><td>Structured output strict</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c5)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-search"></use></svg><h3>Visión, voz y recuperación</h3></div>
+    <div class="bd">
+      <table class="compact">
+        <thead><tr><th>Confusión</th><th>Respuesta correcta</th></tr></thead>
+        <tbody>
+          <tr><td>caption vs regiones</td><td>Regiones + ubicación ⇒ denseCaptions</td></tr>
+          <tr><td>Face vs contar personas</td><td>Sin biometría ⇒ people</td></tr>
+          <tr><td>Phrase list vs pronunciación TTS</td><td>TTS ⇒ SSML</td></tr>
+          <tr><td>SSML vs reconocimiento</td><td>Reconocimiento ⇒ phrase list / Custom Speech</td></tr>
+          <tr><td>Fast vs miles de archivos</td><td>Miles asíncronos ⇒ Batch</td></tr>
+          <tr><td>KeyValuePairs vs nombre propio</td><td>Nombre propio ⇒ queryFields</td></tr>
+          <tr><td>Layout vs PDF con texto incrustado</td><td>Read + output=pdf</td></tr>
+          <tr><td>Filtro vs subir recientes sin excluir</td><td>Scoring profile con frescura</td></tr>
+          <tr><td>Semantic ranker vs vectores incompatibles</td><td>Mismo embedding + reindexar</td></tr>
+          <tr><td>Réplicas vs almacenamiento</td><td>Más almacenamiento ⇒ particiones</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- ====================== practice workflow and checklist ====================== -->
+<div class="strip">
+  <svg class="ic ic-l"><use href="#i-check"></use></svg>
+  <h2>Cómo usar este cheat sheet mientras practicas</h2>
+  <span class="hint">el objetivo es detectar patrones, no memorizar letras</span>
+</div>
+<div class="grid g3">
+  <section class="card" style="--tone:var(--c3)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-beaker"></use></svg><h3>Bucle de práctica</h3></div>
+    <div class="bd">
+      <ol style="padding-left:22px;font-size:18px;line-height:1.42">
+        <li>Responde primero sin consultar nada.</li>
+        <li>Si dudas, marca qué requisito decide: costo, latencia, aislamiento, determinismo, formato, estado o mantenimiento.</li>
+        <li>Después de elegir, usa Ctrl+F en este HTML y compara tu razonamiento.</li>
+        <li>Clasifica el fallo: <b>concepto</b>, <b>dato de producto</b> o <b>lectura</b>.</li>
+        <li>Convierte cada error en una regla “si dice X ⇒ pienso Y”.</li>
+      </ol>
+      <div class="tip"><svg class="ic"><use href="#i-warning"></use></svg><span>La guía recomienda usar las preguntas del banco para practicar criterio y no buscar “preguntas reales” del examen.</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c1)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-checklist"></use></svg><h3>Checklist técnico antes de rendir</h3></div>
+    <div class="bd">
+      <ul class="checks">
+        <li>Explico function calling vs herramientas integradas vs MCP vs OpenAPI.</li>
+        <li>Recuerdo qué cliente usa <code>credential=</code>, <code>azure_ad_token_provider=</code> o <code>api_key=</code>.</li>
+        <li>Distingo Prompt Shields, harm categories, groundedness, protected material y blocklist.</li>
+        <li>Leo el umbral como “primer nivel bloqueado”.</li>
+        <li>Diferencio Activity Log, métricas, tracing y Production monitoring.</li>
+        <li>Elijo entre Read, Layout, prebuilt, custom, composed, classification y Content Understanding.</li>
+        <li>Sé qué hace cada feature de Image Analysis, Language, Translator y Speech.</li>
+        <li>Entiendo data source → skillset → indexer → index → projections/knowledge store.</li>
+        <li>Puedo explicar por qué cambiar embedding/modelo/dimensión exige reindexar.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card" style="--tone:var(--c4)">
+    <div class="hd"><svg class="ic ic-l"><use href="#i-clock"></use></svg><h3>Practice Assessment: úsala como medición</h3></div>
+    <div class="bd">
+      <ul>
+        <li>Haz una medición inicial y mira el desglose por dominio.</li>
+        <li>Ataca primero las barras más bajas, no el tema que más te gusta.</li>
+        <li>Registra cada error por tema y tipo.</li>
+        <li>Al repetir, recuerda que parte del acierto puede ser memoria de preguntas repetidas.</li>
+        <li>Si una explicación contradice documentación vigente, la guía indica confiar en la documentación y registrar la discrepancia.</li>
+      </ul>
+      <div class="tip"><svg class="ic"><use href="#i-target"></use></svg><span>El plan de cuatro semanas de la guía usa como meta orientativa <b>80% o más</b> en la Practice Assessment y sin secciones grandes claramente bajas.</span></div>
+    </div>
+  </section>
+</div>
+
+<footer class="colophon">
+<div>
+<strong>Guía de estudio AI-103</strong><br/>
+      La guía completa módulo por módulo, la secuencia de laboratorios y el código fuente de esta hoja:<br/>
+      github.com/rahulmahadik/ai-103-certification-study-guide
+    </div>
+<div class="right">
+      Compilado por <strong>Rahul Mahadik</strong> · linkedin.com/in/rahulmahadik<br/>
+      Adaptado, traducido, y enriquecido por <strong>Max Carrión</strong> · linkedin.com/in/max-mateo-carrión-257186172<br/>
+      Basado en la guía oficial de estudio AI-103 de Microsoft Learn y en la documentación de productos de Azure.<br/>
+      Ampliado con la Guía de estudio AI-103 del 3 de octubre de 2026. Las funciones marcadas como preview/verificar pueden cambiar; confirma esos puntos en Microsoft Learn antes del examen.<br/>
+      Microsoft, Azure y Microsoft Foundry son marcas comerciales de Microsoft Corporation.
+      No está afiliado, respaldado ni patrocinado por Microsoft.
+    </div>
+</footer>
+</section>
+</body>
+</html>
